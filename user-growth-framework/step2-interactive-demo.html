@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>用户增长框架 · Step 2 交互 Demo</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #EFEFF2;
+  --text: #171717;
+  --muted: #52525B;
+  --border: rgba(23, 23, 23, 0.12);
+  --brand: #4B3FE3;
+  --brand-soft: #F2F7FF;
+  --brand-text: #1A1759;
+  --radius: 8px;
+  --radius-card: 12px;
+  --font-sans: "SF Pro Text", "PingFang SC", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0F0F10;
+    --surface: #171717;
+    --surface-muted: #262626;
+    --text: #E5E5E5;
+    --muted: #A1A1AA;
+    --border: rgba(229, 229, 229, 0.12);
+    --brand: #6054F1;
+    --brand-soft: #1A1759;
+    --brand-text: #CFD8FF;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 32px 20px 48px;
+  background: var(--page);
+  color: var(--text);
+  font: 400 14px/20px var(--font-sans);
+}
+.page { max-width: 1080px; margin: 0 auto; }
+.hd h1 { font: 500 24px/32px var(--font-sans); margin: 0 0 6px; }
+.hd p { margin: 0 0 20px; color: var(--muted); }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 20px;
+}
+.flow { padding: 12px 16px; }
+.flow svg { display: block; width: 100%; height: auto; }
+.detail { margin-top: 16px; }
+.detail-hd { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-text);
+  font: 500 12px/18px var(--font-sans);
+}
+.detail h2 { margin: 0; font: 500 18px/26px var(--font-sans); }
+table { width: 100%; border-collapse: collapse; }
+td { padding: 10px 12px; border-top: 1px solid var(--border); vertical-align: top; text-align: left; }
+td.k { width: 132px; color: var(--muted); font-size: 13px; }
+td.v { font-size: 14px; }
+.node { cursor: pointer; outline: none; }
+.node rect {
+  fill: var(--surface-muted);
+  stroke: var(--border);
+  stroke-width: 1.25;
+  transition: fill .12s ease, stroke .12s ease;
+}
+.node:hover rect { stroke: var(--brand); }
+.node:focus-visible rect { stroke: var(--brand); stroke-width: 2; }
+.node.active rect { fill: var(--brand-soft); stroke: var(--brand); stroke-width: 1.5; }
+.node text { fill: var(--text); font: 500 16px/24px var(--font-sans); }
+.node.active text { fill: var(--brand-text); }
+.arr { stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+</style>
+</head>
+<body>
+<main class="page" data-demo>
+  <header class="hd">
+    <h1>用户增长框架 · Step 2</h1>
+    <p>点击任一环节，查看该环节的判定、动作与要传递的信息</p>
+  </header>
+
+  <section class="card flow">
+    <svg viewBox="0 0 1040 440" role="img" aria-label="Step 2 增长链路，可点击查看各环节详情">
+      <defs>
+        <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+          <path d="M1 1 L7 4 L1 7 Z" fill="var(--muted)"/>
+        </marker>
+      </defs>
+
+      <g class="node" data-key="acquisition" tabindex="0" role="button" aria-pressed="false" aria-label="获客">
+        <rect x="40" y="40" width="120" height="56" rx="10"/>
+        <text x="100" y="74" text-anchor="middle">获客</text>
+      </g>
+      <g class="node" data-key="activation" tabindex="0" role="button" aria-pressed="false" aria-label="激活">
+        <rect x="250" y="40" width="120" height="56" rx="10"/>
+        <text x="310" y="74" text-anchor="middle">激活</text>
+      </g>
+      <g class="node" data-key="settle" tabindex="0" role="button" aria-pressed="false" aria-label="沉淀">
+        <rect x="460" y="40" width="120" height="56" rx="10"/>
+        <text x="520" y="74" text-anchor="middle">沉淀</text>
+      </g>
+      <g class="node" data-key="retention" tabindex="0" role="button" aria-pressed="false" aria-label="留存">
+        <rect x="670" y="40" width="120" height="56" rx="10"/>
+        <text x="730" y="74" text-anchor="middle">留存</text>
+      </g>
+      <g class="node" data-key="conversion" tabindex="0" role="button" aria-pressed="false" aria-label="转化">
+        <rect x="880" y="40" width="120" height="56" rx="10"/>
+        <text x="940" y="74" text-anchor="middle">转化</text>
+      </g>
+
+      <path class="arr" d="M164 68 H246" marker-end="url(#arrow)"/>
+      <path class="arr" d="M374 68 H456" marker-end="url(#arrow)"/>
+      <path class="arr" d="M584 68 H666" marker-end="url(#arrow)"/>
+      <path class="arr" d="M794 68 H876" marker-end="url(#arrow)"/>
+
+      <g class="node" data-key="churn" tabindex="0" role="button" aria-pressed="false" aria-label="流失">
+        <rect x="670" y="160" width="120" height="56" rx="10"/>
+        <text x="730" y="194" text-anchor="middle">流失</text>
+      </g>
+      <g class="node" data-key="test" tabindex="0" role="button" aria-pressed="false" aria-label="内部测试">
+        <rect x="670" y="250" width="120" height="56" rx="10"/>
+        <text x="730" y="284" text-anchor="middle">内部测试</text>
+      </g>
+      <g class="node" data-key="reflow" tabindex="0" role="button" aria-pressed="false" aria-label="回流">
+        <rect x="670" y="340" width="120" height="56" rx="10"/>
+        <text x="730" y="374" text-anchor="middle">回流</text>
+      </g>
+
+      <path class="arr" d="M730 96 V154" marker-end="url(#arrow)"/>
+      <path class="arr" d="M730 216 V244" marker-end="url(#arrow)"/>
+      <path class="arr" d="M730 306 V334" marker-end="url(#arrow)"/>
+      <path class="arr" d="M670 368 H625 V102" marker-end="url(#arrow)"/>
+    </svg>
+  </section>
+
+  <section class="card detail">
+    <div class="detail-hd">
+      <span class="badge" id="detail-tag">Step 2</span>
+      <h2 id="detail-title">获客</h2>
+    </div>
+    <table>
+      <tbody id="detail-body"></tbody>
+    </table>
+  </section>
+</main>
+
+<script>
+(function () {
+  var DATA = {
+    acquisition: {
+      tag: "Step 2 · 第 1 环",
+      label: "获客",
+      rows: [
+        ["上游", "Step 1 品类适配 → 增长杠杆（每个生命周期阶段重跑一次）"],
+        ["前置条件", "北极星指标：先定指标，再做获客"],
+        ["外围环境", "渠道规则 / 流量成本 / 季节节点 / 竞争格局"],
+        ["线上", "社媒 / EDM / 网络研讨会"],
+        ["线下", "门店 / 线下活动"],
+        ["衡量", "触达量 / 获客成本 / 线索质量"]
+      ]
+    },
+    activation: {
+      tag: "Step 2 · 第 2 环",
+      label: "激活",
+      rows: [
+        ["状态", "待展开：激活时刻（Moment）后续讨论"],
+        ["待补", "第一次价值体验的定义、触发动作与判定标准"]
+      ]
+    },
+    settle: {
+      tag: "Step 2 · 第 3 环",
+      label: "沉淀",
+      rows: [
+        ["前置 ①", "对齐用户意图：品牌就是和意图死死焊在一起的商标"],
+        ["前置 ②", "服务：距离远 / 懒得动 / 不会选 / 怕坏 / 舍不得 / 抹不开面子"],
+        ["判定", "用户是否愿意留下来"],
+        ["做法", "按卡点匹配服务动作，缺任一前置条件都会卡在这里"]
+      ]
+    },
+    retention: {
+      tag: "Step 2 · 第 4 环",
+      label: "留存",
+      rows: [
+        ["判定", "回访 / 复购 / 频次；7/30 日留存、复购率、流失率"],
+        ["分群", "按品类 / 渠道 / 生命周期阶段分别看"],
+        ["方式", "产品内 / 主动触达 / 服务履约 / 激励体系"],
+        ["信息", "价值确认 / 下次理由 / 身份关系 / 损失规避 / 意图一致 / 卡点消除"],
+        ["发送规则", "通道优先 / 发送时机 / 频次控制 / 人群分层 / AB 测试 / ICE 排序"],
+        ["支路", "流失 → 内部测试 → 回流；留存 → 转化"]
+      ]
+    },
+    churn: {
+      tag: "Step 2 · 分支",
+      label: "流失",
+      rows: [
+        ["动作", "先做内部测试，验证召回假设"],
+        ["信息", "回归理由 / 损失补偿 / 新价值"],
+        ["去向", "测试有效 → 回流；回流点接回沉淀与留存之间"],
+        ["衡量", "流失率 / 召回率"]
+      ]
+    },
+    test: {
+      tag: "Step 2 · 分支",
+      label: "内部测试",
+      rows: [
+        ["做法", "一次只改一个变量，小范围验证"],
+        ["排序", "用 ICE（Impact / Confidence / Ease）决定先做哪个"],
+        ["输出", "可放大的召回方案，或放弃并调整"]
+      ]
+    },
+    reflow: {
+      tag: "Step 2 · 分支",
+      label: "回流",
+      rows: [
+        ["触发", "内部测试通过后重新触达"],
+        ["信息", "回归理由 / 损失补偿 / 新价值"],
+        ["承接", "回到留存前的判定点，重新走留存"]
+      ]
+    },
+    conversion: {
+      tag: "Step 2 · 第 5 环",
+      label: "转化",
+      rows: [
+        ["动作", "给明确的下一步，减少犹豫"],
+        ["原则", "降低决策成本：价格、风险、选择都尽量简化"],
+        ["衡量", "转化率 / 客单价 / 复购"]
+      ]
+    }
+  };
+
+  var root = document.querySelector("[data-demo]");
+  if (!root) return;
+  var nodes = root.querySelectorAll(".node");
+  var tagEl = root.querySelector("#detail-tag");
+  var titleEl = root.querySelector("#detail-title");
+  var bodyEl = root.querySelector("#detail-body");
+
+  function render(key) {
+    var d = DATA[key];
+    if (!d) return;
+    tagEl.textContent = d.tag;
+    titleEl.textContent = d.label;
+    bodyEl.replaceChildren.apply(bodyEl, d.rows.map(function (row) {
+      var tr = document.createElement("tr");
+      var tk = document.createElement("td");
+      tk.className = "k";
+      tk.textContent = row[0];
+      var tv = document.createElement("td");
+      tv.className = "v";
+      tv.textContent = row[1];
+      tr.appendChild(tk);
+      tr.appendChild(tv);
+      return tr;
+    }));
+    nodes.forEach(function (n) {
+      var on = n.getAttribute("data-key") === key;
+      n.classList.toggle("active", on);
+      n.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  nodes.forEach(function (n) {
+    n.addEventListener("click", function () { render(n.getAttribute("data-key")); });
+    n.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        render(n.getAttribute("data-key"));
+      }
+    });
+  });
+
+  render("acquisition");
+})();
+</script>
+</body>
+</html>
