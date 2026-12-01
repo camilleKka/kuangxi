@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Step 1 · 获客落地 · 生命周期分层</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #EFEFF2;
+  --text: #171717;
+  --text-muted: #52525B;
+  --border: rgba(23, 23, 23, 0.12);
+  --brand: #4B3FE3;
+  --brand-soft: #F2F7FF;
+  --brand-text: #1A1759;
+  --radius: 8px;
+  --radius-card: 12px;
+  --spacer-4: 4px;
+  --spacer-16: 16px;
+  --spacer-20: 20px;
+  --spacer-24: 24px;
+  --font-sans: "SF Pro Text", "PingFang SC", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --text-caption: 12px/18px;
+  --text-body: 14px/20px;
+  --text-title: 16px/24px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0F0F10;
+    --surface: #171717;
+    --surface-muted: #262626;
+    --text: #E5E5E5;
+    --text-muted: #A1A1AA;
+    --border: rgba(229, 229, 229, 0.12);
+    --brand: #6054F1;
+    --brand-soft: #1A1759;
+    --brand-text: #CFD8FF;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: var(--spacer-24);
+  background: var(--page);
+  color: var(--text);
+  font: var(--weight-regular) var(--text-body) var(--font-sans);
+}
+.ug-card {
+  max-width: 960px;
+  margin: 0 auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: var(--spacer-20);
+}
+.ug-ttl {
+  font: var(--weight-medium) var(--text-title) var(--font-sans);
+  color: var(--text);
+}
+.ug-sub {
+  margin-top: var(--spacer-4);
+  font: var(--weight-regular) var(--text-caption) var(--font-sans);
+  color: var(--text-muted);
+}
+svg { display: block; width: 100%; height: auto; margin-top: var(--spacer-16); }
+.th { fill: var(--text); font: var(--weight-medium) var(--text-body) var(--font-sans); }
+.ts { fill: var(--text-muted); font: var(--weight-regular) var(--text-caption) var(--font-sans); }
+.arr { stroke: var(--text-muted); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.divider { stroke: var(--border); stroke-width: 1; }
+g.c-neutral > rect { fill: var(--surface-muted); stroke: var(--border); }
+g.c-brand > rect { fill: var(--brand-soft); stroke: var(--brand); }
+.c-brand > .th { fill: var(--brand-text); }
+</style>
+</head>
+<body>
+<div class="ug-card">
+  <div class="ug-ttl">Step 1 · 获客落地 · 生命周期分层</div>
+  <div class="ug-sub">每个阶段重跑 Step 1，杠杆展开为线上/线下，最右对应生命周期</div>
+  <svg viewBox="0 0 720 344" role="img" aria-label="Step 1衔接获客渠道与生命周期分层">
+    <defs>
+      <marker id="arw6" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+        <path d="M1 1 L7 4 L1 7 Z" fill="var(--text-muted)"/>
+      </marker>
+    </defs>
+    <text class="ts" x="40" y="24">STEP 1 · 品类适配（前置）</text>
+    <g class="c-neutral">
+      <rect x="40" y="40" width="280" height="48" rx="8"/>
+      <text class="th" x="56" y="70">① 品类拆解 · 九大维度</text>
+    </g>
+    <path class="arr" d="M180 88 V104" marker-end="url(#arw6)"/>
+    <g class="c-neutral">
+      <rect x="40" y="108" width="280" height="48" rx="8"/>
+      <text class="th" x="56" y="138">② 决策链定位 · 需求侧决策点</text>
+    </g>
+    <path class="arr" d="M180 156 V172" marker-end="url(#arw6)"/>
+    <g class="c-neutral">
+      <rect x="40" y="176" width="280" height="48" rx="8"/>
+      <text class="th" x="56" y="206">③ 资源筛选 · 资源 × 竞争优势</text>
+    </g>
+    <path class="arr" d="M180 224 V240" marker-end="url(#arw6)"/>
+    <g class="c-brand">
+      <rect x="40" y="244" width="280" height="48" rx="8"/>
+      <text class="th" x="56" y="274">④ 增长杠杆 · 可落地变量</text>
+    </g>
+
+    <text class="ts" x="360" y="24">获客落地</text>
+    <g class="c-neutral">
+      <rect x="360" y="48" width="140" height="164" rx="8"/>
+      <line class="divider" x1="360" y1="130" x2="500" y2="130"/>
+      <text class="th" x="430" y="90" text-anchor="middle">线上获客</text>
+      <text class="ts" x="430" y="112" text-anchor="middle">社媒 / EDM</text>
+      <text class="th" x="430" y="172" text-anchor="middle">线下获客</text>
+      <text class="ts" x="430" y="194" text-anchor="middle">门店 / 活动</text>
+    </g>
+    <path class="arr" d="M320 268 H336 V90 H356" marker-end="url(#arw6)"/>
+    <path class="arr" d="M500 130 L534 176" marker-end="url(#arw6)"/>
+
+    <text class="ts" x="540" y="24">生命周期分层</text>
+    <g class="c-neutral">
+      <rect x="540" y="48" width="140" height="264" rx="8"/>
+      <line class="divider" x1="540" y1="92" x2="680" y2="92"/>
+      <line class="divider" x1="540" y1="136" x2="680" y2="136"/>
+      <line class="divider" x1="540" y1="180" x2="680" y2="180"/>
+      <line class="divider" x1="540" y1="224" x2="680" y2="224"/>
+      <line class="divider" x1="540" y1="268" x2="680" y2="268"/>
+      <text class="th" x="610" y="75" text-anchor="middle">新手期</text>
+      <text class="th" x="610" y="119" text-anchor="middle">成长期</text>
+      <text class="th" x="610" y="163" text-anchor="middle">成熟期</text>
+      <text class="th" x="610" y="207" text-anchor="middle">沉默期</text>
+      <text class="th" x="610" y="251" text-anchor="middle">流失期</text>
+      <text class="th" x="610" y="295" text-anchor="middle">回流期</text>
+    </g>
+  </svg>
+</div>
+</body>
+</html>
