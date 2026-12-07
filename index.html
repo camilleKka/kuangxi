@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>述影 — 照片和口述生成动态视频</title>
+  <meta name="description" content="上传照片，录下旁白，在本地生成一支会动的影片。照片和声音不会上传。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='8' width='24' height='16' rx='2' fill='none' stroke='%23e2a04a' stroke-width='2'/%3E%3Cpath d='M8 16h16' stroke='%23e2a04a' stroke-width='1.5'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <div>
+        <p class="eyebrow">本地成片</p>
+        <h1>述影</h1>
+      </div>
+    </div>
+    <p class="tagline">把照片和你口述的旁白做成一支会动的影片。停顿决定剪点，镜头推向画面里的主体，声音变响时画面轻轻推近。</p>
+  </header>
+
+  <main class="studio">
+    <div class="bench">
+      <section class="panel" aria-labelledby="photo-heading">
+        <div class="panel-head">
+          <h2 id="photo-heading">照片</h2>
+          <span class="count" id="photoCount">0</span>
+        </div>
+        <label class="drop" id="drop">
+          <input id="imageInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif" multiple hidden>
+          <span class="drop-title">放入要讲的画面</span>
+          <span class="drop-sub">JPG、PNG、WebP，最多 20 张。可拖动排序，第一张是开场。</span>
+        </label>
+        <ol class="thumbs" id="thumbs"></ol>
+        <button type="button" class="text-btn" id="sampleBtn">用示例画面看镜头怎么动</button>
+      </section>
+
+      <section class="panel" aria-labelledby="voice-heading">
+        <div class="panel-head">
+          <h2 id="voice-heading">口述旁白</h2>
+          <span class="count" id="voiceMeta">未录</span>
+        </div>
+        <div class="record-row">
+          <button type="button" class="rec" id="recBtn" aria-pressed="false">
+            <span class="rec-dot" aria-hidden="true"></span>
+            <span id="recLabel">开始口述</span>
+          </button>
+          <div class="record-meta">
+            <p class="timer" id="timer">0:00</p>
+            <p class="fine">录音只留在这台设备上，最长 3 分钟。</p>
+          </div>
+        </div>
+        <canvas class="wave" id="wave" width="640" height="84" aria-hidden="true"></canvas>
+        <div class="audio-tools">
+          <label class="ghost-btn">
+            上传已有旁白
+            <input id="audioInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.webm,.flac" hidden>
+          </label>
+          <button type="button" class="ghost-btn" id="clearAudio" hidden>清除旁白</button>
+        </div>
+        <audio id="audioPreview" controls hidden></audio>
+        <p class="pause-note" id="pauseNote"></p>
+        <label class="check" for="liveCaption">
+          <input id="liveCaption" type="checkbox">
+          <span>边说边转写成字幕</span>
+        </label>
+        <p class="fine" id="liveNote" hidden>转写走浏览器自带的语音服务，这段声音会送到浏览器厂商。不勾选时，录音不会离开这台设备。</p>
+      </section>
+
+      <section class="panel" aria-labelledby="film-heading">
+        <div class="panel-head">
+          <h2 id="film-heading">成片</h2>
+        </div>
+        <label class="field">
+          <span>片名</span>
+          <input id="titleInput" type="text" maxlength="24" placeholder="例如：河边的一周" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>字幕</span>
+          <textarea id="captionInput" rows="3" maxlength="400" placeholder="可空。写下来会按字数铺在时间上；若听出了停顿，字幕会尽量落在说话的段落里。"></textarea>
+        </label>
+        <div class="field">
+          <span id="ratioLabel">画幅</span>
+          <div class="seg" role="radiogroup" aria-labelledby="ratioLabel">
+            <button type="button" role="radio" data-ratio="16:9" aria-checked="true">横屏 16:9</button>
+            <button type="button" role="radio" data-ratio="9:16" aria-checked="false">竖屏 9:16</button>
+            <button type="button" role="radio" data-ratio="1:1" aria-checked="false">方形 1:1</button>
+          </div>
+        </div>
+        <div class="field">
+          <span id="styleLabel">气质</span>
+          <div class="seg" role="radiogroup" aria-labelledby="styleLabel">
+            <button type="button" role="radio" data-style="cinema" aria-checked="true">电影</button>
+            <button type="button" role="radio" data-style="clear" aria-checked="false">清透</button>
+            <button type="button" role="radio" data-style="story" aria-checked="false">故事</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="stage-col" aria-label="预览">
+      <div class="stage-frame" id="stageFrame" data-ratio="16:9">
+        <canvas id="stage" width="1280" height="720"></canvas>
+        <video id="result" controls playsinline hidden></video>
+        <div class="stage-empty" id="stageEmpty">
+          <p class="stage-kicker">成片预览</p>
+          <p class="stage-title">照片负责画面，你的声音负责节奏。</p>
+          <ol>
+            <li>放入几张照片</li>
+            <li>按下录音，把故事讲完</li>
+            <li>生成后直接下载</li>
+          </ol>
+        </div>
+        <div class="progress" id="progress" hidden>
+          <p id="progressLabel">正在生成</p>
+          <div class="bar"><i id="progressBar"></i></div>
+        </div>
+      </div>
+      <div class="stage-dock">
+        <button type="button" class="go" id="generate" disabled>先放入照片</button>
+        <button type="button" class="ghost-btn cancel" id="cancelBtn" hidden>取消生成</button>
+        <p class="status" id="status" role="status"></p>
+      </div>
+      <div class="stage-actions" id="stageActions" hidden>
+        <a class="go go-link" id="download" download="述影.webm">下载影片</a>
+        <button type="button" class="ghost-btn" id="regen">换一种镜头再生成</button>
+      </div>
+      <p class="stage-note" id="stageNote">照片、旁白和成片都不会上传。</p>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
