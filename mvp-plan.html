@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Say Something ☕ MVP 开发计划</title>
+<style>
+:root{
+  --bg:#f7f3ec; --paper:#fffdf9; --ink:#221c15; --muted:#6f6355; --line:#e4d9c8;
+  --coffee:#7a4a24; --coffee-soft:#f1e6d7; --accent:#b4532a;
+  --ok:#2f7d5b; --ok-bg:#e7f3ec; --warn:#a86a12; --warn-bg:#fbf0da; --bad:#b03a2e; --bad-bg:#fbe7e4;
+  --blue:#2f5d8a; --blue-bg:#e6eff7; --purple:#5b4a8a; --purple-bg:#ece8f7;
+  --radius:14px; --maxw:1060px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:15.5px;line-height:1.75;-webkit-font-smoothing:antialiased}
+a{color:var(--coffee);text-decoration:none;border-bottom:1px solid rgba(122,74,36,.3)}
+a:hover{border-bottom-color:var(--coffee)}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+
+/* Hero */
+.hero{padding:56px 0 40px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#f3ebdf 0%,var(--bg) 100%)}
+.hero .wrap{display:flex;gap:32px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--coffee);font-weight:700;margin:0 0 10px}
+h1{font-family:Georgia,"Songti SC","Noto Serif SC",serif;font-weight:600;font-size:40px;line-height:1.18;margin:0 0 12px;letter-spacing:-.01em}
+.hero .sub{color:var(--muted);max-width:560px;margin:0;font-size:15px}
+.hero .meta{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.chip{display:inline-block;font-size:12px;padding:4px 11px;border-radius:99px;background:var(--paper);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.chip b{color:var(--ink);font-weight:600}
+.motto{margin:22px 0 0;font-family:Georgia,"Songti SC",serif;font-style:italic;color:var(--coffee);font-size:14px}
+
+/* Nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(247,243,236,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px 28px}
+nav a{border:0;color:var(--muted);font-size:13.5px;padding:6px 12px;border-radius:99px;white-space:nowrap}
+nav a:hover{background:var(--coffee-soft);color:var(--ink)}
+
+/* Sections */
+section{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+.sec-no{font-family:Georgia,serif;font-size:14px;color:var(--coffee);font-weight:700;letter-spacing:.08em}
+h2{font-family:Georgia,"Songti SC",serif;font-size:27px;font-weight:600;margin:0;letter-spacing:-.01em}
+.lead{color:var(--muted);margin:6px 0 22px;max-width:820px}
+h3{font-size:18px;font-weight:700;margin:30px 0 10px}
+h4{font-size:15px;font-weight:700;margin:18px 0 6px}
+p{margin:0 0 12px}
+
+/* Cards */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin:14px 0}
+.card h4{margin-top:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:820px){.grid2,.grid3,.grid4{grid-template-columns:1fr}h1{font-size:30px}.hero{padding:36px 0 28px}}
+
+/* Callouts */
+.note{border-left:3px solid var(--coffee);background:var(--coffee-soft);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0;font-size:14.5px}
+.note.warn{border-color:var(--warn);background:var(--warn-bg)}
+.note.bad{border-color:var(--bad);background:var(--bad-bg)}
+.note.ok{border-color:var(--ok);background:var(--ok-bg)}
+.note b{font-weight:700}
+
+/* Tags */
+.tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:6px;line-height:1.6;white-space:nowrap;vertical-align:1px}
+.t-ok{background:var(--ok-bg);color:var(--ok)}
+.t-warn{background:var(--warn-bg);color:var(--warn)}
+.t-bad{background:var(--bad-bg);color:var(--bad)}
+.t-blue{background:var(--blue-bg);color:var(--blue)}
+.t-purple{background:var(--purple-bg);color:var(--purple)}
+.t-gray{background:#eee7db;color:var(--muted)}
+
+/* Tables */
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:12px 0 18px}
+th{background:#f0e8db;text-align:left;font-weight:700;font-size:12.5px;letter-spacing:.02em;color:#5a4a38;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+td{padding:10px 12px;border-bottom:1px solid #efe7da;vertical-align:top}
+tr:last-child td{border-bottom:0}
+td strong{font-weight:700}
+.tbl-wrap{overflow-x:auto}
+.tbl-wrap table{min-width:720px}
+
+/* Architecture diagram */
+.arch{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:16px 0}
+.layer{display:flex;align-items:stretch;gap:12px;margin-bottom:10px}
+.layer:last-child{margin-bottom:0}
+.layer-label{flex:0 0 108px;display:flex;align-items:center;font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.layer-body{flex:1;display:flex;gap:10px;flex-wrap:wrap}
+.box{flex:1;min-width:150px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fbf7f0;font-size:13px;line-height:1.5}
+.box b{display:block;font-size:13.5px;margin-bottom:2px}
+.box span{color:var(--muted);font-size:12px}
+.box.front{background:var(--blue-bg);border-color:#c9dcec}
+.box.back{background:var(--ok-bg);border-color:#c3dfcf}
+.box.db{background:var(--coffee-soft);border-color:#e0cdb2}
+.box.ai{background:var(--purple-bg);border-color:#d5cdea}
+.arrow{text-align:center;color:var(--coffee);font-size:13px;margin:2px 0 8px;letter-spacing:.02em}
+@media(max-width:760px){.layer{flex-direction:column}.layer-label{flex:none}.arrow{display:none}}
+
+/* Phase cards */
+.phase{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);margin:18px 0;overflow:hidden}
+.phase-h{display:flex;align-items:center;gap:14px;padding:14px 20px;background:#f3ebdd;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.phase-h .pnum{font-family:Georgia,serif;font-size:13px;font-weight:700;color:#fff;background:var(--coffee);border-radius:8px;padding:3px 10px}
+.phase-h h3{margin:0;font-size:17px}
+.phase-h .pmeta{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.task{padding:16px 20px;border-bottom:1px solid #efe7da}
+.task:last-child{border-bottom:0}
+.task-t{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.task-id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:700;color:var(--coffee);background:var(--coffee-soft);padding:1px 7px;border-radius:5px}
+.task-t b{font-size:15px}
+.kv{font-size:13.5px;color:#3d3428;margin:4px 0}
+.kv .k{display:inline-block;min-width:74px;color:var(--muted);font-weight:600;font-size:12.5px;vertical-align:top}
+.kv .v{display:inline}
+.kv .v code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#f1e9dc;padding:1px 5px;border-radius:4px}
+ul.tight{margin:4px 0 6px;padding-left:20px}
+ul.tight li{margin:2px 0}
+.foot{margin:50px 0 0;padding:22px 0 44px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;text-align:center}
+@media print{nav{display:none}body{background:#fff}.phase,.card,.arch,table{break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <p class="kicker">MVP Development Plan · 技术分析与任务拆解</p>
+      <h1>Say Something ☕</h1>
+      <p class="sub">个人英语口语训练与表达成长工具 · 基于 PRD v1.2 的可执行开发计划。本阶段只做技术分析与任务拆解，不包含任何代码。</p>
+      <p class="motto">流水不争先，争滔滔不绝</p>
+    </div>
+    <div class="meta">
+      <span class="chip">PRD <b>v1.2</b></span>
+      <span class="chip">形态 <b>响应式 Web / PWA</b></span>
+      <span class="chip">范围 <b>P0 全部保留</b></span>
+      <span class="chip">阶段 <b>开发前评审</b></span>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap">
+    <a href="#summary">0 结论速览</a>
+    <a href="#arch">1 技术架构</a>
+    <a href="#feasibility">2 技术可行性</a>
+    <a href="#tasks">3 任务拆解</a>
+    <a href="#priority">4 开发优先级</a>
+    <a href="#prep">5 开发前准备</a>
+    <a href="#open">6 待你确认</a>
+  </div>
+</nav>
+<main class="wrap">
+
+<!-- ============ 0 结论速览 ============ -->
+<section id="summary">
+  <div class="sec-head"><span class="sec-no">00</span><h2>结论速览</h2></div>
+  <p class="lead">先给结论：PRD v1.2 的 P0 需求在技术上<strong>全部可以实现</strong>，没有哪一项必须砍掉。真正的风险不在"能不能做"，而在三件必须先花小成本验证的事。</p>
+
+  <div class="grid3">
+    <div class="card">
+      <span class="tag t-ok">判断 1</span>
+      <h4>架构可以极简</h4>
+      <p style="font-size:14px">不需要自己买服务器、写登录系统。Supabase 一个平台包办"账号 + 数据库 + 权限"，Next.js 一个项目包办"页面 + 服务端接口"，Vercel 免费托管。三个账号、两个代码仓库（其实一个）就能跑起来。</p>
+    </div>
+    <div class="card">
+      <span class="tag t-warn">判断 2</span>
+      <h4>发音评估是唯一硬依赖</h4>
+      <p style="font-size:14px">PRD 明确"必须基于真实音频、不能只看转写文字"。普通语音识别（Whisper 等）只给文字，<strong>给不出音素级发音分</strong>。必须接入专门的发音评测引擎（首选 Azure 语音服务），这是成本大头，也是质量风险所在。</p>
+    </div>
+    <div class="card">
+      <span class="tag t-blue">判断 3</span>
+      <h4>其余 AI 能力都是"文字题"</h4>
+      <p style="font-size:14px">词群、句式、金句、二次表达对比、造句判断，全部是 LLM 读文字写 JSON 的任务。技术难度低，难点在提示词调优和输出格式校验，成本每月不到 1 美元。</p>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>三个必须先验证的点（写业务代码之前做）：</b>
+    ① 用你自己录的 3–5 段真实英语音频，实测 Azure 发音评测的输出是否"有诊断价值"（分数是否稳定、词级定位是否准）；
+    ② 实测 iOS Safari / Android Chrome 的录音、切后台、锁屏、暂停/恢复行为——这是最容易翻车的地方；
+    ③ 实测国内网络访问 Vercel + Supabase 的稳定性与延迟。
+  </div>
+
+  <div class="note warn">
+    <b>有一个 PRD 内部的矛盾需要你确认：</b>3.1 要求"实时语音转文字"，但 4.3 又要求"发音评估必须基于真实音频"。这两件事需要<strong>两条不同的处理链路</strong>（实时字幕链路 + 结束后的整段评测链路），会产生重复的语音识别费用，也增加了复杂度。我在第 6 节给出了"准实时"的折中方案，等你拍板。
+  </div>
+
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>维度</th><th>推荐方案</th><th>为什么</th><th>大致成本（个人自用）</th></tr>
+    <tr><td>前端</td><td>Next.js + TypeScript + Tailwind + PWA</td><td>一套代码适配手机/平板/桌面，部署最省事</td><td>免费（Vercel Hobby）</td></tr>
+    <tr><td>后端</td><td>Next.js 服务端接口 + Supabase</td><td>不用运维；API Key 只存在服务端</td><td>免费起步</td></tr>
+    <tr><td>数据库</td><td>Supabase Postgres</td><td>PRD 已指定；自带行级权限，数据按用户隔离</td><td>免费 500MB 足够</td></tr>
+    <tr><td>语音识别 ASR</td><td>OpenAI Whisper / Deepgram（实时链路）</td><td>便宜、英文识别准</td><td>约 $3/月</td></tr>
+    <tr><td>发音评估</td><td>Azure AI Speech Pronunciation Assessment</td><td>唯一能给"音素级 + 维度分 + 词级定位"且支持英文的主流服务</td><td>约 $7–8/月</td></tr>
+    <tr><td>文本处理 LLM</td><td>GPT-4o-mini 或同价位模型</td><td>JSON 输出稳定、中文解释质量好、极便宜</td><td>&lt; $1/月</td></tr>
+    <tr><td>语音合成 TTS</td><td>OpenAI TTS 或 Azure Neural TTS（+ 缓存）</td><td>标准美音、自然；例句可缓存复用，不重复花钱</td><td>&lt; $1/月</td></tr>
+  </table>
+  </div>
+  <p style="font-size:13.5px;color:var(--muted)">合计约 <b>$12–16 / 月</b>（按每天 15 分钟口语音频估算）。所有价格以官网现价为准确认。</p>
+</section>
+
+<!-- ============ 1 技术架构 ============ -->
+<section id="arch">
+  <div class="sec-head"><span class="sec-no">01</span><h2>技术架构</h2></div>
+  <p class="lead">目标：用最少的零件搭出满足 PRD 全部 P0 需求的系统。下面先讲"用什么"，再讲"它们怎么配合"，最后讲"要接哪些外部服务、花多少钱、有什么坑"。</p>
+
+  <h3>1.1 推荐技术选型</h3>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th style="width:110px">层级</th><th style="width:230px">推荐</th><th>通俗解释 &amp; 选它的理由</th><th style="width:200px">主要限制 / 注意</th></tr>
+    <tr>
+      <td><b>前端</b></td>
+      <td>Next.js 15（App Router）+ TypeScript + Tailwind CSS + PWA</td>
+      <td>Next.js 是"页面 + 服务端接口"二合一的框架：同一个项目里既写界面，也写需要保密的 AI 调用。Tailwind 让手机单列、平板左右分栏的响应式布局很好写。PWA 让用户"添加到主屏幕"后像 App 一样打开。</td>
+      <td>PWA 在 iOS 上不能真正离线、推送受限（本版不需要离线）；Safari 对录音格式与后台运行限制多，需专门适配。</td>
+    </tr>
+    <tr>
+      <td><b>录音</b></td>
+      <td>浏览器 MediaRecorder API + Web Audio API</td>
+      <td>浏览器原生能力，不需要装插件。MediaRecorder 负责录，Web Audio 负责显示音量波形、精确计时。</td>
+      <td>格式不统一：安卓/桌面多为 webm/opus，iOS Safari 为 mp4/aac。必须服务端统一转成 16kHz 单声道 WAV 再送评测。切后台/锁屏可能中断录音。</td>
+    </tr>
+    <tr>
+      <td><b>后端</b></td>
+      <td>Next.js Route Handlers（服务端接口）</td>
+      <td>所有需要 API Key 的事情（转写、评测、LLM、TTS）都放在这里执行，浏览器只调我们自己的接口，<strong>Key 永远不出现在前端</strong>，满足 PRD 9.3。</td>
+      <td>Vercel 免费版单次接口有执行时长限制，长音频评测要拆分或走异步任务（下面风险表有说明）。</td>
+    </tr>
+    <tr>
+      <td><b>数据库</b></td>
+      <td>Supabase Postgres + Row Level Security（RLS）</td>
+      <td>云端的"表格仓库"。RLS 是数据库自带的规则：每条数据都带用户 ID，数据库层面保证 A 用户绝对读不到 B 用户的数据。</td>
+      <td>免费版 500MB 数据库，纯文字数据够用很多年；国内访问速度需实测，可选新加坡/东京节点。</td>
+    </tr>
+    <tr>
+      <td><b>账号</b></td>
+      <td>Supabase Auth（邮箱验证码 / Google 登录）</td>
+      <td>现成的登录注册系统，不用自己写密码加密、找回密码。支持多设备登录同一账号，满足"手机与平板同步"。</td>
+      <td>若要上架 App Store 需提供 Apple 登录；本版是网页版，不强制。</td>
+    </tr>
+    <tr>
+      <td><b>文件存储</b></td>
+      <td>Supabase Storage（仅缓存 TTS 音频）</td>
+      <td>PRD 要求不长期保存用户原始音频，所以<strong>不存用户录音</strong>。只把公共的单词/例句示范音缓存起来，避免每次点击都重新付费生成。</td>
+      <td>用户录音只在内存/临时目录存在，处理完立即删除。</td>
+    </tr>
+    <tr>
+      <td><b>部署</b></td>
+      <td>Vercel（前端 + 接口）+ Supabase Cloud</td>
+      <td>推代码即上线，自带 HTTPS（浏览器录音强制要求 HTTPS）。</td>
+      <td>vercel.app 默认域名在国内访问可能不稳定，建议绑定自己的域名；需实测。</td>
+    </tr>
+  </table>
+  </div>
+
+  <div class="note">
+    <b>为什么不自己买服务器？</b>你是一个人开发、个人使用。自己买云服务器需要处理系统更新、HTTPS 证书、进程守护、数据库备份——这些和产品价值无关。Vercel + Supabase 把这部分全部托管了，你只需要关心页面和业务逻辑。代价是免费额度有上限，但对个人使用远远够用。
+  </div>
+
+  <h3>1.2 系统怎么跑起来（架构图）</h3>
+  <div class="arch">
+    <div class="layer">
+      <div class="layer-label">用户设备</div>
+      <div class="layer-body">
+        <div class="box front"><b>浏览器 / PWA</b><span>手机 · 平板 · 桌面<br>Speak / My Words / History / Progress 四个页面</span></div>
+        <div class="box front"><b>录音与计时</b><span>MediaRecorder + Web Audio<br>本地暂存未完成录音（IndexedDB）</span></div>
+      </div>
+    </div>
+    <div class="arrow">▼ HTTPS 请求（只带登录凭证，不带任何 API Key）</div>
+    <div class="layer">
+      <div class="layer-label">应用服务</div>
+      <div class="layer-body">
+        <div class="box back"><b>Next.js 服务端接口</b><span>/api/transcribe · /api/assess<br>/api/daily-learning · /api/compare<br>/api/tts · /api/evaluate-practice</span></div>
+        <div class="box back"><b>校验与编排</b><span>登录校验 · 音频转码<br>AI 结果 JSON 校验 · 失败重试</span></div>
+      </div>
+    </div>
+    <div class="arrow">▼ 数据读写（按用户隔离） &nbsp;&nbsp;|&nbsp;&nbsp; ▼ 临时音频调用（处理完即丢）</div>
+    <div class="layer">
+      <div class="layer-label">数据 &amp; 外部</div>
+      <div class="layer-body">
+        <div class="box db"><b>Supabase</b><span>Auth 账号 · Postgres 数据表<br>Storage 仅存 TTS 缓存</span></div>
+        <div class="box ai"><b>ASR 语音识别</b><span>OpenAI / Deepgram<br>→ 文字</span></div>
+        <div class="box ai"><b>发音评估</b><span>Azure Speech<br>→ 总分 + 维度 + 词级分</span></div>
+        <div class="box ai"><b>LLM 文本处理</b><span>词群 · 句式 · 金句<br>对比 · 造句判断</span></div>
+        <div class="box ai"><b>TTS 语音合成</b><span>单词 / 例句示范音</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>1.3 各模块如何协作（一次完整表达的数据流）</h3>
+  <div class="card">
+    <ol style="margin:0;padding-left:22px;font-size:14.5px">
+      <li><b>登录</b>：Supabase Auth 签发登录凭证，前端每次请求自动携带；数据库 RLS 按用户 ID 过滤。</li>
+      <li><b>开始表达</b>：前端先创建一条 <span class="mono">speaking_sessions</span> 草稿（状态 <span class="mono">in_progress</span>），启动录音 + 计时器，同时把音频分片暂存到浏览器本地（用于异常退出恢复）。</li>
+      <li><b>实时转文字</b>：录音期间每隔约 10–15 秒把当前分片发给 <span class="mono">/api/transcribe</span>，返回文字片段追加显示。原始转录实时写入草稿字段。</li>
+      <li><b>暂停 / 恢复 / 重录</b>：暂停即停录音、停计时；恢复继续；重录丢弃当前分片并新建草稿（前端需二次确认）。</li>
+      <li><b>结束表达</b>：把整段音频发给 <span class="mono">/api/assess</span> → 服务端转 16kHz WAV → 调 Azure 发音评测 → 拿到权威转录 + 总分 + 维度分 + 词级/句级问题 → 写入 <span class="mono">pronunciation_assessments</span> → <b>立刻删除临时音频</b>。</li>
+      <li><b>每日学习（异步）</b>：调用 <span class="mono">/api/daily-learning</span>，把转录文字交给 LLM，一次产出：3 个词群 + 1 个句式 + 1 条金句（JSON 格式，服务端校验后入库）。前端显示"正在生成"，完成后通过 Supabase Realtime 或轮询刷新。</li>
+      <li><b>发音示范播放</b>：前端请求 <span class="mono">/api/tts?text=...&amp;type=word|phrase|sentence</span>，服务端先查缓存，没有才调 TTS 生成并存进 Storage，返回可播放的音频地址。</li>
+      <li><b>第二次表达</b>：同步骤 2–5 新建一条 <span class="mono">speaking_sessions</span>（轮次 = 2），结束后调 <span class="mono">/api/compare</span>，让 LLM 对比两次文字 + 词群/句式使用情况，结果写入对比字段。</li>
+      <li><b>My Words 主动练习</b>：前端录音 → <span class="mono">/api/transcribe</span> → <span class="mono">/api/evaluate-practice</span>（LLM 判断是否用对、是否自然）→ 写 <span class="mono">learning_practices</span> → 按规则更新词群/句式的学习状态。</li>
+      <li><b>计时与统计</b>：每次有效练习会话写入 <span class="mono">learning_sessions</span>（类型、时长、日期）。Progress 页面用数据库聚合查询按月/按日统计，不存冗余汇总。</li>
+    </ol>
+  </div>
+
+  <h3>1.4 需要接入的第三方 API 或 AI 服务</h3>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th style="width:120px">能力</th><th style="width:180px">首选</th><th style="width:170px">备选</th><th>说明 / 计费 / 限制</th></tr>
+    <tr>
+      <td><b>ASR</b><br>语音转文字</td>
+      <td>OpenAI gpt-4o-transcribe 或 Whisper</td>
+      <td>Deepgram Nova-3（更快、支持流式）；Azure STT</td>
+      <td>按音频分钟计费，约 $0.004–0.006 / 分钟。英文识别准确度高，能自动加标点。限制：单文件大小/时长上限，需要服务端代理调用。</td>
+    </tr>
+    <tr>
+      <td><b>发音评估</b><br>（核心）</td>
+      <td>Azure AI Speech — Pronunciation Assessment</td>
+      <td>Speechace、SpeechSuper、讯飞语音评测（按次计费，需分别询价）</td>
+      <td>能返回：整体分 + 准确度/流利度/完整度/韵律（含重音、语调）+ <b>每个单词甚至音素的分数</b>。按音频小时计费，约 $1/小时；有每月免费额度可先验证。限制：音频需为 16kHz 单声道 WAV/PCM，需英文 locale（en-US）。</td>
+    </tr>
+    <tr>
+      <td><b>LLM</b><br>文本处理</td>
+      <td>GPT-4o-mini（或同价位模型）</td>
+      <td>Gemini 2.0 Flash、Claude Haiku、DeepSeek</td>
+      <td>用于：词群/句式/金句提取、二次表达对比、造句判断。按 token 计费，每月不到 $1。限制：输出必须是严格 JSON，需要服务端校验 + 重试；中文解释质量需在提示词中约束。</td>
+    </tr>
+    <tr>
+      <td><b>TTS</b><br>语音合成</td>
+      <td>OpenAI TTS（tts-1 / gpt-4o-mini-tts）</td>
+      <td>Azure Neural TTS；浏览器 Web Speech API（免费但音质不保证）</td>
+      <td>按字符计费，约 $15 / 百万字符。单词、词组、例句都是可复用内容，<b>生成一次就缓存</b>，实际成本极低。限制：需选标准美音/英音音色，避免口音杂乱。</td>
+    </tr>
+    <tr>
+      <td><b>账号 &amp; 数据库</b></td>
+      <td>Supabase（Auth + Postgres + Storage）</td>
+      <td>—（PRD 已指定）</td>
+      <td>免费层：50,000 月活用户、500MB 数据库、1GB 存储。个人使用完全够。限制：免费项目长期无活动会被暂停（需定期访问）；国内访问延迟需实测。</td>
+    </tr>
+    <tr>
+      <td><b>部署</b></td>
+      <td>Vercel</td>
+      <td>Cloudflare Pages / Netlify</td>
+      <td>免费层含 HTTPS、自动部署。限制：免费版服务端函数单次执行时长有限（长音频评测可能超时，需拆分或异步）；国内访问速度需实测。</td>
+    </tr>
+  </table>
+  </div>
+
+  <h3>1.5 成本估算与主要限制</h3>
+  <div class="grid2">
+    <div class="card">
+      <h4>月度成本估算（个人自用）</h4>
+      <p style="font-size:13.5px;color:var(--muted);margin-bottom:6px">假设：每天 1 次自由表达（10 分钟）+ 1 次二次表达（5 分钟）= 15 分钟/天 ≈ 450 分钟/月</p>
+      <table style="margin:0">
+        <tr><th>项目</th><th>估算</th></tr>
+        <tr><td>ASR 实时转写（450 分钟）</td><td>约 $2–3</td></tr>
+        <tr><td>发音评测（450 分钟 × ~$1/小时）</td><td>约 $7.5</td></tr>
+        <tr><td>LLM（约 90 次调用/月）</td><td>&lt; $1</td></tr>
+        <tr><td>TTS（含缓存）</td><td>&lt; $1</td></tr>
+        <tr><td>Supabase + Vercel</td><td>$0（免费层）</td></tr>
+        <tr><td><b>合计</b></td><td><b>约 $12–16 / 月</b></td></tr>
+      </table>
+      <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">若把"实时转写"也改用 Azure 同一条链路，可省掉独立 ASR 费用，但实时性实现更复杂（见第 2 节风险）。</p>
+    </div>
+    <div class="card">
+      <h4>绕不开的限制</h4>
+      <ul class="tight" style="font-size:14px">
+        <li><b>网络</b>：Vercel / Supabase / OpenAI / Azure 在国内的访问稳定性不一，需要提前实测；可能要给 Vercel 绑自定义域名。</li>
+        <li><b>支付</b>：OpenAI、Azure、Vercel 需要国际信用卡或对应账号；Supabase 免费层不需要。</li>
+        <li><b>隐私合规</b>：语音会临时传给第三方 AI 服务。PRD 9.3 要求核实各家的"音频保留、训练使用"政策并在产品内告知用户——这一步需要你在注册时逐条确认（我会协助整理）。</li>
+        <li><b>浏览器录音</b>：必须 HTTPS；iOS 上切后台/锁屏会中断录音，这是系统限制，无法绕过，只能做"中断后恢复草稿"。</li>
+        <li><b>免费层时长限制</b>：Vercel 免费版接口执行时长有限，超过 3–5 分钟的音频评测需改为"异步任务 + 前端轮询结果"。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2 技术可行性 ============ -->
+<section id="feasibility">
+  <div class="sec-head"><span class="sec-no">02</span><h2>技术可行性分析</h2></div>
+  <p class="lead">逐项回答："这个需求能不能做？靠什么做？哪里可能做不好？" 结论分三档：<span class="tag t-ok">可行</span> 直接做 · <span class="tag t-warn">需验证</span> 先做小样再决定 · <span class="tag t-bad">高风险</span> 可能需要调整方案。</p>
+
+  <h3>2.1 核心功能逐项分析</h3>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th style="width:180px">PRD 功能</th><th style="width:70px">结论</th><th>技术实现路径</th><th style="width:250px">风险 / 注意点</th></tr>
+    <tr>
+      <td><b>自由表达：录音、暂停、恢复、重录、结束</b></td>
+      <td><span class="tag t-ok">可行</span></td>
+      <td>MediaRecorder 分段录制；暂停=停止当前分片并暂停计时器，恢复=新建分片继续，结束后把多段按顺序合并为一个文件送处理。前端保存草稿到本地存储。</td>
+      <td>iOS Safari 切后台/锁屏会中断录音；多段合并需服务端处理（浏览器端拼接不同容器格式不可靠）。</td>
+    </tr>
+    <tr>
+      <td><b>多段语音合并为一条记录</b></td>
+      <td><span class="tag t-ok">可行</span></td>
+      <td>每条记录包含多个音频分片（片段序号 + 起止时间），合并逻辑放在服务端；数据库里只存每段的转录文字与时间，不存音频。</td>
+      <td>合并后发音评测是"整段评"还是"逐段评再汇总"需定规则（建议逐段评、按词数加权汇总）。</td>
+    </tr>
+    <tr>
+      <td><b>实时语音转文字</b></td>
+      <td><span class="tag t-warn">需验证</span></td>
+      <td>方案 A：每 10–15 秒切片上传做"准实时"转写（简单、稳）。方案 B：WebSocket 流式识别（真正实时，但需临时凭证下发、连接管理复杂）。</td>
+      <td>方案 A 有 10 秒左右延迟但实现量小；方案 B 体验好但复杂度和故障点多。建议 MVP 用 A。</td>
+    </tr>
+    <tr>
+      <td><b>原文保留 + 用户手动修正</b></td>
+      <td><span class="tag t-ok">可行</span></td>
+      <td>同一记录里两个字段：<span class="mono">raw_transcript</span> 与 <span class="mono">edited_transcript</span>，修正只写后者，互不覆盖。</td>
+      <td>修正后要触发"重新生成词群/句式"吗？需确认规则（建议提示用户手动触发）。</td>
+    </tr>
+    <tr>
+      <td><b>Storytelling Guide / 话题库</b></td>
+      <td><span class="tag t-ok">可行</span></td>
+      <td>纯静态内容 + 前端折叠交互；话题库直接写在前端常量里，不需要数据库。</td>
+      <td>无技术风险。注意平板左右分栏、手机可收起。</td>
+    </tr>
+    <tr>
+      <td><b>真实发音评估（总分 + 维度 + 词句定位）</b></td>
+      <td><span class="tag t-warn">需验证</span></td>
+      <td>Azure Pronunciation Assessment 一次调用可拿到：总分、准确度、流利度、完整度、韵律（含重音/语调），以及每个单词的音素级分数和时间戳 → 据此挑出低分词、低分句。</td>
+      <td><b>最大风险</b>：评分稳定性、口音容忍度、自由朗读无参考文本时的表现。必须先实测。PRD 的"Stress / Intonation"要映射到 Azure 的韵律与重音字段，不能凭空造。</td>
+    </tr>
+    <tr>
+      <td><b>发音示范播放 + 单词/句子级练习</b></td>
+      <td><span class="tag t-ok">可行</span></td>
+      <td>TTS 生成 mp3 存缓存 → 前端用 <span class="mono">&lt;audio&gt;</span> 播放；单词、词组、例句各自独立按钮、各自独立请求。</td>
+      <td>iOS 要求用户点击后才能播放（不能自动播），符合"点击播放"的设计；需处理首次加载延迟（预取）。</td>
+    </tr>
+    <tr>
+      <td><b>每日三个词群 + 一个句式</b></td>
+      <td><span class="tag t-ok">可行</span></td>
+      <td>LLM 一次调用输出 JSON（3 词群 + 1 句式 + 金句），服务端校验结构与去重后入库。</td>
+      <td>质量取决于提示词；需限制"不硬凑"，允许不足 3 个（PRD 明确不为凑数量）。</td>
+    </tr>
+    <tr>
+      <td><b>每日金句（中英双语、忠于原意）</b></td>
+      <td><span class="tag t-ok">可行</span></td>
+      <td>同一 LLM 调用附带生成，要求引用原表达中的依据，不允许编造观点。</td>
+      <td>需在提示词中强约束"只基于用户原文"，并做一次人工抽检。</td>
+    </tr>
+    <tr>
+      <td><b>第二次表达 + 两次对比</b></td>
+      <td><span class="tag t-ok">可行</span></td>
+      <td>第二次走同一套录音/评测流程，标记轮次 = 2；对比由 LLM 读两次文字 + 词群/句式清单，输出结构化对比（是否使用、是否正确、是否更自然、思想是否保留）。</td>
+      <td>"是否更自然"属主观判断，输出需措辞谨慎，不能当客观分数；发音对比可直接比较两次评测分。</td>
+    </tr>
+    <tr>
+      <td><b>My Words 独立词库 + 主动造句判断</b></td>
+      <td><span class="tag t-ok">可行</span></td>
+      <td>独立页面，不依赖当天是否表达；造句录音 → 转文字 → LLM 判断"是否正确、自然、符合语境" → 写入练习记录并推进状态。</td>
+      <td>状态推进规则要写死在代码里（阅读不算、跟读不算、跨日期跨语境才升级），LLM 只给判断，不直接改状态。</td>
+    </tr>
+    <tr>
+      <td><b>学习状态管理（New → Practicing → Developing → Familiar）</b></td>
+      <td><span class="tag t-ok">可行</span></td>
+      <td>状态由服务端规则函数计算：依据练习记录中的"独立使用次数、不同日期数、不同语境数"。</td>
+      <td>需要明确阈值（例如 Developing = 至少 1 次独立正确使用；Familiar = ≥3 次且覆盖 ≥3 个不同日期）。<b>阈值需你确认。</b></td>
+    </tr>
+    <tr>
+      <td><b>计时规则（口语 / 词汇分开、暂停不计）</b></td>
+      <td><span class="tag t-ok">可行</span></td>
+      <td>前端用单调时钟累计"有效会话秒数"（暂停即停）；结束时写入 <span class="mono">learning_sessions</span>。查看评估、听示范音不计入。</td>
+      <td>用户中途关页面会丢秒数 → 用定时心跳（每 15 秒写一次草稿）缓解。</td>
+    </tr>
+    <tr>
+      <td><b>History 浏览 / 搜索 / 跳转</b></td>
+      <td><span class="tag t-ok">可行</span></td>
+      <td>按日期列表 + 数据库全文搜索（Postgres 全文检索或简单 ILIKE）；跳转 My Words 用关联 ID。</td>
+      <td>无风险。</td>
+    </tr>
+    <tr>
+      <td><b>Progress 月度柱状图</b></td>
+      <td><span class="tag t-ok">可行</span></td>
+      <td>按日聚合 SQL → 前端用轻量图表库（如 Recharts）画柱状图；切换三个指标只是换一个参数。</td>
+      <td>按"自然月"和本地时区（Asia/Shanghai）统计，需统一日期归属。</td>
+    </tr>
+    <tr>
+      <td><b>账号 + 跨设备同步</b></td>
+      <td><span class="tag t-ok">可行</span></td>
+      <td>Supabase Auth + Postgres，所有数据在云端，任何设备登录即见同一份数据；无需自建同步逻辑。</td>
+      <td>国内访问 Supabase 延迟需实测；实时刷新用 Realtime 或简单轮询即可。</td>
+    </tr>
+    <tr>
+      <td><b>不保存原始音频</b></td>
+      <td><span class="tag t-ok">可行</span></td>
+      <td>音频只存在于请求内存/临时文件，接口返回后即删除；数据库与 Storage 均无音频表。</td>
+      <td>需确保第三方服务商不代为长期保存——注册时核实其数据保留政策并写进隐私说明。</td>
+    </tr>
+    <tr>
+      <td><b>响应式布局 + PWA</b></td>
+      <td><span class="tag t-ok">可行</span></td>
+      <td>Tailwind 断点：手机单列、平板双栏、桌面宽屏；加 manifest 与 service worker 即可"添加到主屏幕"。</td>
+      <td>iOS PWA 的录音权限每次需重新授权，需设计好引导。</td>
+    </tr>
+  </table>
+  </div>
+
+  <h3>2.2 五个重点专项</h3>
+
+  <div class="card">
+    <h4>① 浏览器录音 —— 能做，但 iOS 是"半可控"</h4>
+    <p style="font-size:14.5px">浏览器自带录音能力，<b>但各平台行为不一致</b>：桌面 Chrome/安卓 Chrome 用 webm/opus，iOS Safari 用 mp4/aac；iOS 上切到其他 App 或锁屏，系统会中断录音；页面刷新会丢失未保存的音频。应对：<b>所有分片实时存到浏览器本地（IndexedDB）</b>，中断后可恢复；服务端统一转码；录音前检测浏览器支持并给出提示。这部分必须在真机（iPhone + 安卓）上验证，模拟器测不出来。</p>
+  </div>
+  <div class="card">
+    <h4>② ASR 语音识别 —— 成熟，重点是"实时"的实现方式</h4>
+    <p style="font-size:14.5px">英文转写已经非常成熟，准确度不是问题。问题在 PRD 要"实时"显示：真流式（WebSocket）体验最好但工程复杂度高；<b>准实时（10–15 秒切片）</b>实现简单、失败可重试，代价是字幕有延迟。这是第 6 节需要你拍板的选择之一。另外要明确：<b>ASR 的准确率不等于发音准确率</b>——识别出文字只能说明"大概听懂了"，不能说明发音标准，所以发音评估必须走独立引擎。</p>
+  </div>
+  <div class="card">
+    <h4>③ 真实发音评估 —— 能做，但这是全项目质量风险最高的环节</h4>
+    <p style="font-size:14.5px">PRD 要求"基于真实音频、音素和单词级定位、五个维度、不编造评分"。目前只有专业评测引擎能满足：<b>Azure 语音服务的发音评估</b>可以直接给出准确度、流利度、完整度、韵律（含重音/语调），以及每个单词的音素级分数，天然能定位到"哪个词、哪个音发得不好"。需注意两点：第一，它的"重音/语调"是通过韵律分体现的，<b>不能拆成 PRD 里独立的 Stress、Intonation 两个精确分数</b>，要么合并展示，要么用韵律分 + 词级重音提示来表达；第二，自由表达没有"参考文本"，评测模式要用"自由说/无参考"模式，其分数稳定性和可解释性必须先实测。如果实测效果不理想，备选是 Speechace / 讯飞等专业评测服务。</p>
+  </div>
+  <div class="card">
+    <h4>④ TTS 语音合成 —— 完全可控，关键是缓存和移动端播放</h4>
+    <p style="font-size:14.5px">单词、词组、例句的示范音由服务端生成后缓存，第二次播放不再花钱。移动端浏览器要求"用户点击后才能播放"，正好符合 PRD 的交互设计。唯一要注意的是：每个可播放项要有独立按钮、独立请求，不能把整个词群合成一段音频（PRD 6.2 明确要求）。</p>
+  </div>
+  <div class="card">
+    <h4>⑤ 云端数据同步 —— Supabase 直接解决，不需要写同步逻辑</h4>
+    <p style="font-size:14.5px">所有数据在云端数据库，任何设备登录同一账号看到的就是同一份数据，"同步"是天然结果。需要处理的是：<b>并发编辑</b>（手机和平板同时改同一条记录，以最后保存为准即可）、<b>弱网</b>（保存失败要有重试和本地草稿）、<b>国内访问速度</b>（需实测，必要时换节点或加代理）。</p>
+  </div>
+
+  <h3>2.3 技术风险清单（按严重程度排序）</h3>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th style="width:40px">#</th><th style="width:200px">风险</th><th style="width:70px">等级</th><th>影响</th><th style="width:260px">提前验证方式</th></tr>
+    <tr><td>R1</td><td>发音评估质量不达预期</td><td><span class="tag t-bad">高</span></td><td>核心卖点失效，用户觉得分数不可信</td><td>用 3–5 段不同水平真实录音跑 Azure，检查分数稳定性、词级定位是否合理、无参考模式表现</td></tr>
+    <tr><td>R2</td><td>iOS 录音中断 / 权限 / 格式问题</td><td><span class="tag t-bad">高</span></td><td>手机端主流程不可用</td><td>真机测试：录音中锁屏、切 App、来电、低电量模式；验证 IndexedDB 恢复草稿</td></tr>
+    <tr><td>R3</td><td>国内访问 Vercel / Supabase 不稳定</td><td><span class="tag t-warn">中</span></td><td>页面加载慢、接口超时</td><td>部署一个空壳页面实测延迟；必要时绑定自定义域名或换托管区域</td></tr>
+    <tr><td>R4</td><td>长音频评测超出接口时长限制</td><td><span class="tag t-warn">中</span></td><td>5 分钟以上的表达评测失败</td><td>实测 3 / 5 / 10 分钟音频的耗时；超限则改为异步任务 + 轮询</td></tr>
+    <tr><td>R5</td><td>LLM 输出格式不稳定 / 编造内容</td><td><span class="tag t-warn">中</span></td><td>词群、金句出现幻觉或格式错乱</td><td>用真实转录跑 20 次，统计 JSON 合法率与内容忠实度；加校验 + 重试</td></tr>
+    <tr><td>R6</td><td>"实时转文字"方案选型未定</td><td><span class="tag t-warn">中</span></td><td>影响 Speak 页面交互与成本</td><td>先做"准实时"原型验证体验是否可接受，再决定是否上流式</td></tr>
+    <tr><td>R7</td><td>两次表达对比的主观判断不可靠</td><td><span class="tag t-warn">中</span></td><td>用户不信任对比结论</td><td>对比结果只陈述可验证事实（用了哪些词群、句式是否正确）+ 标注"AI 判断"</td></tr>
+    <tr><td>R8</td><td>计时统计与真实使用不一致</td><td><span class="tag t-ok">低</span></td><td>月度数据偏差</td><td>心跳写入 + 退出时兜底结算；编写计时规则单元测试</td></tr>
+    <tr><td>R9</td><td>第三方隐私政策不满足"不留存音频"</td><td><span class="tag t-ok">低</span></td><td>合规风险</td><td>注册时阅读各服务的数据保留条款，在产品内写明</td></tr>
+  </table>
+  </div>
+
+  <div class="note bad">
+    <b>建议在写任何业务代码前先花半天做"技术验证样机"（只做最小验证，不做界面）：</b>
+    一段 30 秒真实录音 → 上传 → 转文字 → 发音评测 → 打印出分数和词级结果。这个验证跑通了，整个项目的最大不确定性就消除了。
+  </div>
+</section>
+
+<!-- ============ 3 任务拆解 ============ -->
+<section id="tasks">
+  <div class="sec-head"><span class="sec-no">03</span><h2>MVP 开发任务拆解</h2></div>
+  <p class="lead">按技术依赖排序：先有"能跑通的最薄链路"，再一层层加功能。每个任务都写了涉及范围、验收标准、测试方法。阶段之间原则上串行，阶段内部可并行的小任务已标注。</p>
+
+  <div class="note">
+    <b>阅读说明：</b>"涉及"一行列出该任务改动的 页面 / 组件 / 数据库 / 接口；<b>验收标准</b>是"做到什么算完成"；<b>测试方法</b>是"怎么证明它真的做到了"。测试以手动走查为主，关键逻辑（计时、状态机、评测解析、日期统计）要求写自动化单元测试。
+  </div>
+
+  <!-- Phase 0 -->
+  <div class="phase">
+    <div class="phase-h"><span class="pnum">阶段 0</span><h3>技术验证与项目骨架</h3><span class="pmeta">前置：无 · 产出：能上线的最小空壳 + 验证结论</span></div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T0.1</span><b>技术验证样机（Spike）</b><span class="tag t-bad">最高优先</span></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">一个临时页面或脚本：录音 30 秒 → 服务端转码 → ASR → Azure 发音评测 → 打印结果。无数据库、无界面设计。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">① 拿到总分、各维度分、每个单词的分数与时间戳；② 确认"无参考文本"模式可用；③ 记录单次耗时与费用；④ 对同一段音频重复评测，分数波动在可接受范围；⑤ 明确 Stress / Intonation 如何从评测结果映射，不能映射的字段标记为 null。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">准备 3–5 段不同水平的真实英语录音（含明显发音问题的、较流利的、有口音的），逐段跑并人工核对"它指出的问题词是否真的是问题"。结果写入一页验证记录，决定是否继续用 Azure。</span></div>
+    </div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T0.2</span><b>项目骨架与上线通道</b></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">初始化 Next.js + TypeScript + Tailwind 项目；目录约定（<span class="mono">app/</span> 页面、<span class="mono">app/api/</span> 接口、<span class="mono">components/</span>、<span class="mono">lib/</span>）；配置环境变量；首次部署到 Vercel。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">本地可启动；线上有可访问的 HTTPS 地址；环境变量通过平台配置，仓库里没有任何密钥；<span class="mono">.gitignore</span> 已排除 <span class="mono">.env.local</span>。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">本地 <span class="mono">npm run build</span> 通过；访问线上地址看到页面；在仓库全局搜索确认无 Key 泄漏。</span></div>
+    </div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T0.3</span><b>服务端 AI 调用规范</b></div>
+      <div class="kv"><span class="k">涉及</span><span class="v"><span class="mono">lib/ai/</span> 下统一封装 ASR / 评测 / LLM / TTS 客户端：超时、重试、错误码、请求日志（不记录音频内容与密钥）、统一返回结构。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">所有 AI 调用只从服务端发起；失败时有明确错误码和用户可读提示；日志中不出现 API Key。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">故意填错 Key 调接口，确认返回可读错误且不崩溃；检查浏览器网络面板，确认请求只到自己的域名。</span></div>
+    </div>
+  </div>
+
+  <!-- Phase 1 -->
+  <div class="phase">
+    <div class="phase-h"><span class="pnum">阶段 1</span><h3>账号与数据底座</h3><span class="pmeta">依赖：阶段 0 · 产出：登录可用、表结构就绪、响应式外壳</span></div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T1.1</span><b>数据库表结构与行级权限（RLS）</b></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">数据库：<span class="mono">users</span>（或复用 Auth 用户）、<span class="mono">speaking_sessions</span>、<span class="mono">pronunciation_assessments</span>、<span class="mono">vocabulary_clusters</span>、<span class="mono">sentence_patterns</span>、<span class="mono">learning_practices</span>、<span class="mono">daily_quotes</span>、<span class="mono">learning_sessions</span>、<span class="mono">user_preferences</span>。每张业务表带 <span class="mono">user_id</span>；通过会话 ID / 词群 ID 关联；索引：日期、状态、外键。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">9 张表建好；每张表开启 RLS 且策略为"只能读写自己的行"；不建音频存储表；关联关系正确（一个词群可对应多次练习，一条表达可对应多次评测）。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">创建两个测试账号 A、B：A 插入数据，B 查询应返回空、写入应被拒绝；用 SQL 检查索引是否存在。</span></div>
+    </div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T1.2</span><b>登录 / 注册 / 退出</b></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">页面：<span class="mono">/login</span>（邮箱验证码或密码）；中间件保护所有业务页面；<span class="mono">/auth/callback</span> 处理登录回调。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">未登录访问任何业务页都跳转到登录页；登录后回到原页面；退出后无法再访问；同一账号在手机和平板登录看到同一份数据。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">用手机和电脑分别登录同一账号，各建一条测试数据，互相可见；退出后用旧链接访问应被拦截。</span></div>
+    </div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T1.3</span><b>应用外壳、四入口导航与响应式布局</b></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">页面：<span class="mono">/speak</span>、<span class="mono">/words</span>、<span class="mono">/history</span>、<span class="mono">/progress</span>（先放占位内容）；组件：导航栏、页面容器、断点布局；PWA：manifest、图标、主题色。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">手机单列、平板可左右分栏、桌面宽屏不空旷；四个入口可切换且当前项高亮；可"添加到主屏幕"。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">在 375px / 768px / 1280px 三个宽度下逐页截图检查；真机添加到主屏幕打开，确认图标与标题正常。</span></div>
+    </div>
+  </div>
+
+  <!-- Phase 2 -->
+  <div class="phase">
+    <div class="phase-h"><span class="pnum">阶段 2</span><h3>Speak — 自由表达</h3><span class="pmeta">依赖：阶段 1 · 产出：可完整录一段并保存文字记录</span></div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T2.1</span><b>录音引擎（核心组件）</b><span class="tag t-ok">核心</span></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">组件：录音按钮、计时器、音量指示；能力：开始 / 暂停 / 恢复 / 停止 / 分片管理；本地暂存（IndexedDB）与异常恢复；权限申请与拒绝提示。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">暂停期间计时停止、恢复后继续；多段音频按顺序记录；刷新或意外退出后重新进入能恢复未完成内容；iOS Safari、Android Chrome、桌面 Chrome 均可录音。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">真机走查：录音→暂停 30 秒→恢复→再录；录音中锁屏/切 App 再回来；刷新页面看是否提示恢复；拒绝麦克风权限时提示是否清晰。</span></div>
+    </div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T2.2</span><b>实时转写链路（准实时）</b></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">接口：<span class="mono">POST /api/transcribe</span>（分片 → 转码 16kHz WAV → ASR → 返回文字片段）；前端定时切片上传并拼接文本；失败重试、去重。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">说完约 10–15 秒内文字出现在屏幕上；同一分片不重复提交；断网恢复后能补传；不保存音频文件。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">录 1 分钟英文，对比最终文字与人工听写；中途开飞行模式 10 秒再恢复；查看服务端临时目录确认音频已删除。</span></div>
+    </div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T2.3</span><b>Speak 页面组装与操作确认</b></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">页面：<span class="mono">/speak</span>；组件：开始 / 暂停 / 恢复 / 重录 / 结束；结束与重录的确认弹层；删除的撤销提示；文本区实时滚动。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">PRD 3.1 的操作全部可用；重录、结束有确认；误删可撤销；页面在手机单列、平板分栏下都可用。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">按 PRD 3.1 逐条点一遍；在手机与 iPad 尺寸下检查按钮是否易点、文本区是否遮挡。</span></div>
+    </div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T2.4</span><b>Storytelling Guide 与备用话题库</b></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">组件：Guide 面板（可展开/收起，平板并排、手机抽屉）；静态数据：六段式英文提示、11 类话题与示例话题；"Not sure what to talk about?" 入口。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">提示只显示英文、无中文翻译；不强制使用；不选话题也能直接开始；话题可点击但不会自动填入录音内容。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">检查页面所有文字确认无中文提示；点击话题后仍可自由表达；收起后录音不中断。</span></div>
+    </div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T2.5</span><b>转录修正与记录保存</b></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">数据库：<span class="mono">speaking_sessions</span>（原始转录、修正转录、时长、分段时间线、状态、轮次、日期）；页面：文本编辑区与保存。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">原始转录与修正版分开保存、互不覆盖；刷新后两版都在；记录带日期与时长。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">改几个词保存，再查数据库确认两个字段不同；清缓存重新登录查看记录是否完整。</span></div>
+    </div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T2.6</span><b>口语计时与时长入库</b></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">接口：结束/中断时写入 <span class="mono">learning_sessions</span>（类型 = 口语，秒数，日期）；心跳每 15 秒更新草稿；计时逻辑抽成独立模块。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">暂停时间不计入；查看评估、听示范音不计入；异常退出时最多丢失 15 秒；前端显示与入库一致。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">为计时模块写单元测试（暂停/恢复/超时/中断）；手动录 2 分钟（中间暂停 1 分钟），核对入库约为 60 秒。</span></div>
+    </div>
+  </div>
+  <!-- Phase 3 -->
+  <div class="phase">
+    <div class="phase-h"><span class="pnum">阶段 3</span><h3>Pronunciation Assessment — 发音评估</h3><span class="pmeta">依赖：阶段 2 · 产出：基于真实音频的评分与可操作反馈</span></div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T3.1</span><b>发音评测接口</b><span class="tag t-ok">核心</span></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">接口：<span class="mono">POST /api/assess</span>；流程：接收音频（多段）→ 转 16kHz 单声道 WAV → 调 Azure 发音评测（无参考模式，en-US）→ 解析为统一结构：总分、维度分、词级分、低分词、低分句、时间戳；无法可靠评估的字段显式返回 <span class="mono">null + 原因</span>。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">返回结构固定且通过 schema 校验；每个低分词都能追溯到原文中的位置；缺失维度不编造；处理完删除临时音频；超过时长上限时返回明确错误。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">用 T0.1 的样例音频与样例响应写解析单元测试；用 3/5/10 分钟音频测耗时与超时；查服务端确认无残留文件。</span></div>
+    </div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T3.2</span><b>评估结果展示</b></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">组件：总分、维度条（Pronunciation / Stress / Intonation / Fluency / Clarity）、Words to Improve、Sentences to Improve、Practice Suggestions；"本次无法可靠评估"占位。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">与 PRD 4.2 的字段一一对应；每个维度可解释；低分词/句可点击定位；无数据维度不显示假分数。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">对照 PRD 4.2 清单逐项核对；用一段很短的录音（3 秒）检查是否能优雅处理"无法评估"。</span></div>
+    </div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T3.3</span><b>TTS 服务与缓存</b></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">接口：<span class="mono">GET /api/tts?text=&amp;type=word|phrase|sentence</span>；缓存键 = 文本 + 音色的哈希；Supabase Storage 存储；未命中才调用 TTS。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">同一内容第二次播放不重新生成；每个单词/词组/句子可独立请求、独立播放；移动端点击可播；音频可重复播放。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">连续点同一个单词两次，检查第二次是否命中缓存（日志）；iPhone 与安卓真机各点一遍。</span></div>
+    </div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T3.4</span><b>发音示范与词句重练</b></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">组件：低分词/句的示范音播放、单词级/句子级重录、重录后的对比展示；接口复用 <span class="mono">/api/assess</span>（只评指定词句时也走同一解析）。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">能播放示范；能针对单个词或句子重新录制并看到新分数；重录时长计入口语时长。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">故意读错一个词 → 看定位是否正确 → 播放示范 → 重录一次 → 对比分数是否合理变化。</span></div>
+    </div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T3.5</span><b>评估结果持久化</b></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">数据库：<span class="mono">pronunciation_assessments</span>（会话 ID、总分、维度 JSON、词句问题 JSON、引擎版本、创建时间）；允许同一会话多次评测。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">每次评估都保存；历史可查看、可比较；数据结构可回溯到原始音频片段（仅时间戳，不存音频）。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">同一段录音评两次，确认数据库有两条记录且可区分；检查不含音频二进制字段。</span></div>
+    </div>
+  </div>
+
+  <!-- Phase 4 -->
+  <div class="phase">
+    <div class="phase-h"><span class="pnum">阶段 4</span><h3>Daily Learning — 每日学习闭环</h3><span class="pmeta">依赖：阶段 2、3 · 产出：词群 / 句式 / 金句 / 二次表达 / 对比</span></div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T4.1</span><b>每日学习生成接口</b><span class="tag t-ok">核心</span></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">接口：<span class="mono">POST /api/daily-learning</span>；输入：当天表达文字（优先用户修正版）+ 已有词库（去重）；LLM 输出严格 JSON：3 词群（不足可少）、1 句式、1 金句（中英）；服务端 schema 校验、失败重试、幂等（同一会话不重复生成）。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">JSON 合法率接近 100%（失败自动重试）；词群与当天内容相关；不硬凑数量；金句只基于用户原文观点。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">用 10 段真实转录各跑一次，人工检查：相关性、中文解释质量、是否有编造观点、是否有生僻词；统计耗时与 token 成本。</span></div>
+    </div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T4.2</span><b>每日学习结果展示</b></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">页面：表达完成后的学习页（或 <span class="mono">/learn/[sessionId]</span>）；组件：词群卡片（英文标题、搭配、中文、例句、用户当天原句、每个可播放项独立按钮、练习入口）、句式卡片（结构、拆解、中文、场景、例句）、金句卡。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">PRD 5.1 / 5.2 的字段全部展示；单词、词组、例句各自可单独播放；有"开始练习"入口；生成中有加载态，失败可重试。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">对照 PRD 5.1、5.2、6.2 清单逐项核对；断网模拟生成失败，确认有重试按钮。</span></div>
+    </div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T4.3</span><b>第二次表达</b></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">页面：复用 Speak 流程（轮次 = 2）；引导语固定英文 "Now, try telling the same story again in your own words."；关联到同一天/同一主题。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">第二次表达独立成记录，但关联第一次；两次都能在历史中看到；计时单独计入口语时长。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">完成第一次→学习页→进入第二次→结束后检查数据库两条记录与关联 ID。</span></div>
+    </div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T4.4</span><b>两次表达对比</b></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">接口：<span class="mono">POST /api/compare</span>；输入：两次文字 + 当天词群/句式 + 两次发音分；LLM 输出结构化对比（是否使用新词群、句式是否正确、表达是否改善、是否更自然、是否保留原意）；标注"AI 判断"。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">每条结论引用具体证据（原句）；发音分对比直接取两次评测值，不由 LLM 编造；结果保存到记录中。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">人工构造"用了词群"和"没用词群"的两次文本，检查对比结论是否与事实一致。</span></div>
+    </div>
+  </div>
+
+  <!-- Phase 5 -->
+  <div class="phase">
+    <div class="phase-h"><span class="pnum">阶段 5</span><h3>My Words — 个人词库与主动练习</h3><span class="pmeta">依赖：阶段 3（TTS）、阶段 4（词群/句式数据） · 产出：独立可用的词库模块</span></div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T5.1</span><b>词库列表页</b></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">页面：<span class="mono">/words</span>；组件：两个 Tab（Word Clusters / Sentence Patterns）、状态筛选、搜索、来源日期、空状态；不依赖当天是否有表达。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">未做自由表达时也能正常进入并查看已有内容；筛选与搜索可用；空状态有引导。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">新账号直接进 <span class="mono">/words</span> 看空状态；有数据后按状态筛选、搜索关键词验证结果。</span></div>
+    </div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T5.2</span><b>词条详情与独立播放</b></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">页面：<span class="mono">/words/[id]</span>；组件：英文、中文、拆解/搭配、自然例句、历史例句、每个可播放项独立按钮、学习状态、历史练习记录。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">单词、词组、例句各自可点播且可重复；中文含义与例句完整；练习记录按时间倒序。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">逐一点击所有播放按钮；检查手机上布局与按钮不重叠。</span></div>
+    </div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T5.3</span><b>隐藏例句后的主动造句练习</b><span class="tag t-ok">核心</span></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">页面：练习流程（查看表达 → 查看例句 → 隐藏例句 → 开口造句 → 录音 → 转文字 → 结果）；接口：<span class="mono">/api/transcribe</span> + <span class="mono">POST /api/evaluate-practice</span>（LLM 判断：是否正确、自然、符合语境，并给出简短反馈）；数据库：<span class="mono">learning_practices</span>。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">隐藏例句后看不到例句；录音→文字→判断→保存完整可走通；练习时长计入词汇时长；词群与句式分别可练。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">对同一句式分别造"正确句 / 语法错句 / 语境不符句"，看判断是否合理；检查 <span class="mono">learning_sessions</span> 是否新增词汇类型记录。</span></div>
+    </div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T5.4</span><b>学习状态机</b></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">服务端规则模块：New → Practicing → Developing → Familiar；依据：独立正确使用次数、不同日期数、不同语境数；阅读/跟读不计；状态变更记录来源练习。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">状态只能由规则推进，LLM 不直接改状态；每次推进都能追溯到具体练习记录；阈值可配置。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">写单元测试覆盖 PRD 6.3 每条规则（阅读不加、跟读不加、首次独立使用、跨日期再次使用）；手动走一遍看状态变化。</span></div>
+    </div>
+  </div>
+
+  <!-- Phase 6 -->
+  <div class="phase">
+    <div class="phase-h"><span class="pnum">阶段 6</span><h3>History &amp; Progress — 记录与成长统计</h3><span class="pmeta">依赖：阶段 2–5 的数据 · 产出：可回看、可统计</span></div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T6.1</span><b>历史列表、日期浏览与搜索</b></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">页面：<span class="mono">/history</span>；组件：按日期分组列表、日期选择、关键词搜索（原始与修正文本都搜）、空状态。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">按日期浏览顺畅；搜索能命中正文；只显示自己的记录。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">造 10 条不同日期记录，检查分组、搜索、分页/滚动加载。</span></div>
+    </div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T6.2</span><b>历史详情页</b></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">页面：<span class="mono">/history/[id]</span>；组件：原始/修正转录、发音总分与维度、问题词句、三词群、句式、第二次表达、两次对比、每日金句、三项时长；跳转 My Words 的链接。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">PRD 第七节列出的字段全部可见；从详情可跳到对应词条；无音频文件。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">对照 PRD 第七节清单逐项核对；点击跳转确认落在正确词条。</span></div>
+    </div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T6.3</span><b>月度时长统计与柱状图</b></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">接口：按自然月、按日聚合 <span class="mono">learning_sessions</span>（口语 / 词汇 / 合计）；页面：<span class="mono">/progress</span>；组件：三指标切换、每日柱状图、点击某天看明细、空日为 0。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">三项时长口径与 PRD 8.2 一致；无练习日期显示 0；切换指标图表更新；按 Asia/Shanghai 自然月划分。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">手工造跨月、跨日、跨时区边界数据，核对聚合结果；为聚合查询写单元测试；点击柱子检查明细。</span></div>
+    </div>
+  </div>
+
+  <!-- Phase 7 -->
+  <div class="phase">
+    <div class="phase-h"><span class="pnum">阶段 7</span><h3>收尾、合规与上线</h3><span class="pmeta">依赖：阶段 0–6 · 产出：可长期使用的正式版本</span></div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T7.1</span><b>数据导出与删除</b></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">接口：导出全部数据（JSON/CSV）、删除单条历史（级联删除关联评估/词群/练习）、删除账号及全部关联数据；页面：设置页入口。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">导出文件可打开且字段完整；删除后数据库无残留、Storage 缓存可清理；删除账号需二次确认。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">用测试账号导出→删除单条→删除账号，逐步查库确认。</span></div>
+    </div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T7.2</span><b>隐私说明与音频处理告知</b></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">页面：隐私说明；内容：音频仅临时传输、不长期保存、第三方服务商及其数据政策、用户可导出/删除。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">首次使用可见告知；说明与实际代码行为一致（需按 T0.1 核实结果更新）。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">逐条对照实际接口行为核对文案。</span></div>
+    </div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T7.3</span><b>全链路真机回归测试</b></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">测试矩阵：iPhone Safari / 安卓 Chrome / iPad / 桌面 Chrome；场景：弱网、断网、切后台、锁屏、刷新、权限拒绝、超长录音。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">PRD 第十三节 22 条验收标准逐条通过并记录结果；已知限制写入说明。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">按验收清单逐条打勾，问题记入缺陷表；每次修复后回归。</span></div>
+    </div>
+    <div class="task">
+      <div class="task-t"><span class="task-id">T7.4</span><b>生产部署与成本监控</b></div>
+      <div class="kv"><span class="k">涉及</span><span class="v">生产环境变量、自定义域名（如需）、Supabase 定期活跃保活、AI 服务用量与预算告警（控制台设置）。</span></div>
+      <div class="kv"><span class="k">验收标准</span><span class="v">正式域名可访问；服务端日志可查错误；月度用量在预算内。</span></div>
+      <div class="kv"><span class="k">测试方法</span><span class="v">上线后用真实账号走一遍全流程；查看各服务商用量面板。</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4 优先级 ============ -->
+<section id="priority">
+  <div class="sec-head"><span class="sec-no">04</span><h2>开发优先级</h2></div>
+  <p class="lead">原则：<b>PRD 里 P0 的核心需求一个都不删</b>。下面分三档：必须原样实现、可以在实现方式上简化（不改变用户感知）、可以放到后续版本。凡是涉及体验变化的调整，我都列出来等你确认。</p>
+
+  <div class="grid3">
+    <div class="card" style="border-top:3px solid var(--ok)">
+      <h4>必须实现（P0）</h4>
+      <ul class="tight" style="font-size:13.5px">
+        <li>自由表达：录音、暂停、恢复、重录、结束、多段合并</li>
+        <li>实时（准实时）语音转文字</li>
+        <li>Storytelling Guide（纯英文）+ 备用话题库</li>
+        <li>原始转录与用户修正分开保存</li>
+        <li>真实音频发音评估：总分、维度、词句定位、示范、重练</li>
+        <li>每日 3 词群 + 1 句式 + 1 金句</li>
+        <li>第二次表达 + 两次对比</li>
+        <li>My Words：独立词库、独立播放、隐藏例句造句、状态管理、练习记录</li>
+        <li>History：记录、金句、搜索、跳转</li>
+        <li>Progress：月度三指标柱状图，口语/词汇分开计时</li>
+        <li>账号、云端保存、手机平板同步</li>
+        <li>不长期保存原始音频</li>
+        <li>删除单条记录、删除账号及关联数据</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top:3px solid var(--warn)">
+      <h4>可以简化（不改变用户感知）</h4>
+      <ul class="tight" style="font-size:13.5px">
+        <li><b>登录</b>：先只做邮箱验证码，不做 Google / Apple 登录</li>
+        <li><b>实时转写</b>：用 10–15 秒切片"准实时"，暂不做 WebSocket 流式</li>
+        <li><b>PWA</b>：只做可安装 + 基础缓存，离线能力放 P1</li>
+        <li><b>数据刷新</b>：用定时轮询代替实时推送</li>
+        <li><b>历史搜索</b>：关键词匹配，不做语义搜索</li>
+        <li><b>话题库</b>：写死在前端，不做后台管理</li>
+        <li><b>数据导出</b>：先支持导出 JSON，完整备份/CSV 放 P1</li>
+        <li><b>图表</b>：一个轻量图表库，不做动画与复杂交互</li>
+        <li><b>发音趋势</b>：只做两次评估的直接对比，不做跨月趋势（P1）</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top:3px solid var(--muted)">
+      <h4>暂缓 / 不做（P1 及以后）</h4>
+      <ul class="tight" style="font-size:13.5px">
+        <li>间隔复习</li>
+        <li>更丰富的话题库</li>
+        <li>发音进步趋势、跨月语言表现比较</li>
+        <li>更丰富的主动口语练习</li>
+        <li>离线体验</li>
+        <li>完整数据导出与备份</li>
+        <li>以及 PRD "暂不开发"清单中的全部内容：语法纠错、AI 内容回应、心理反馈、AI 推送话题、模拟面试、社交排行、打卡奖励、音频长期保存</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>4.1 需要你确认的调整建议（不擅自改）</h3>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th style="width:200px">PRD 原文要求</th><th style="width:220px">建议调整</th><th>原因</th><th style="width:110px">状态</th></tr>
+    <tr><td>"实时语音转文字"</td><td>改为"准实时"（约 10–15 秒延迟）</td><td>真正流式需要 WebSocket 和临时凭证，复杂度和故障点高；切片方案稳定、可重试，体验差距有限。若你坚持真实时，我会在阶段 2 单独评估</td><td><span class="tag t-warn">待确认</span></td></tr>
+    <tr><td>Stress 与 Intonation 作为两个独立维度</td><td>用评测引擎的"韵律分"承载，并给出词级重音/语调提示；不能拆成两个独立精确分数时，合并展示</td><td>主流评测服务不提供两个独立的精确分；强行拆分会变成"编造评分"，违反 PRD 4.3</td><td><span class="tag t-warn">待确认</span></td></tr>
+    <tr><td>多段语音合并为一条记录后评测</td><td>逐段评测、按词数加权汇总为一个总分，词级问题合并展示</td><td>多段合并成一个大文件易失败且难定位；逐段评更稳、还能定位到具体片段</td><td><span class="tag t-warn">待确认</span></td></tr>
+    <tr><td>"每天三个词群"</td><td>允许少于 3 个（PRD 5.1 已说明"不为凑数量"）</td><td>与 PRD 原则一致，只是明确边界</td><td><span class="tag t-ok">已符合</span></td></tr>
+    <tr><td>修正转录后是否重新生成词群/句式</td><td>不自动重生成，给用户一个"重新生成"按钮</td><td>自动重生成会产生额外费用并覆盖已有内容；手动触发更可控</td><td><span class="tag t-warn">待确认</span></td></tr>
+    <tr><td>学习状态升级条件</td><td>Developing = 至少 1 次独立正确使用；Familiar = ≥ 3 次且覆盖 ≥ 3 个不同日期</td><td>PRD 只给了定性描述，需要可执行的数值阈值</td><td><span class="tag t-warn">待确认</span></td></tr>
+    <tr><td>界面语言</td><td>界面中文 + 英文提示内容（Storytelling Guide 与练习引导语严格纯英文）</td><td>PRD 未明确界面语言，按你的使用习惯默认中文</td><td><span class="tag t-warn">待确认</span></td></tr>
+  </table>
+  </div>
+</section>
+
+<!-- ============ 5 开发前准备 ============ -->
+<section id="prep">
+  <div class="sec-head"><span class="sec-no">05</span><h2>开发前准备</h2></div>
+  <p class="lead">写代码之前需要把账号、密钥、测试素材准备好。下面标了哪些<strong>只能你本人操作</strong>，哪些<strong>我可以协助</strong>。</p>
+
+  <h3>5.1 需要注册的服务与账号</h3>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th style="width:140px">服务</th><th style="width:150px">用途</th><th>需要准备的东西</th><th style="width:120px">费用</th><th style="width:130px">谁来操作</th></tr>
+    <tr><td><b>GitHub</b></td><td>存放代码</td><td>账号（已有则直接用）</td><td>免费</td><td><span class="tag t-warn">你手动</span></td></tr>
+    <tr><td><b>Vercel</b></td><td>部署网站与接口</td><td>用 GitHub 登录；导入仓库；配置环境变量</td><td>免费层够用</td><td>注册 <span class="tag t-warn">你</span> / 配置 <span class="tag t-ok">我协助</span></td></tr>
+    <tr><td><b>Supabase</b></td><td>账号 + 数据库</td><td>注册 → 新建项目（选区域：新加坡/东京）→ 拿到 <span class="mono">Project URL</span>、<span class="mono">anon key</span>、<span class="mono">service_role key</span>；保存数据库密码</td><td>免费层够用</td><td>注册与建项目 <span class="tag t-warn">你</span> / 建表脚本 <span class="tag t-ok">我协助</span></td></tr>
+    <tr><td><b>OpenAI</b></td><td>ASR、LLM、TTS</td><td>注册并充值（建议先充 $5–10）；创建 API Key；设置用量上限</td><td>按用量，约 $4/月</td><td><span class="tag t-warn">你手动</span></td></tr>
+    <tr><td><b>Azure</b></td><td>发音评估（核心）</td><td>注册 Azure 账号（需信用卡验证）→ 创建"语音服务 Speech"资源（区域选就近，如 East Asia / Southeast Asia）→ 拿 <span class="mono">Key</span> 和 <span class="mono">Region</span></td><td>约 $7–8/月，有免费额度</td><td><span class="tag t-warn">你手动</span></td></tr>
+    <tr><td><b>域名</b>（可选）</td><td>国内访问更稳定</td><td>买一个域名并解析到 Vercel</td><td>约几十元/年</td><td><span class="tag t-warn">你决定</span></td></tr>
+    <tr><td><b>支付方式</b></td><td>支付 OpenAI / Azure / Vercel</td><td>支持国际支付的信用卡或虚拟卡</td><td>—</td><td><span class="tag t-warn">你手动</span></td></tr>
+  </table>
+  </div>
+
+  <h3>5.2 环境变量清单（开发时填入，不写进代码）</h3>
+  <div class="card">
+    <table style="margin:0">
+      <tr><th>变量名</th><th>含义</th><th>放在哪</th></tr>
+      <tr><td><span class="mono">NEXT_PUBLIC_SUPABASE_URL</span></td><td>Supabase 项目地址（可公开）</td><td>前端 + 服务端</td></tr>
+      <tr><td><span class="mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</span></td><td>Supabase 公开密钥（受 RLS 保护）</td><td>前端 + 服务端</td></tr>
+      <tr><td><span class="mono">SUPABASE_SERVICE_ROLE_KEY</span></td><td>Supabase 管理密钥（<b>绝不能暴露</b>）</td><td>仅服务端</td></tr>
+      <tr><td><span class="mono">OPENAI_API_KEY</span></td><td>OpenAI 密钥</td><td>仅服务端</td></tr>
+      <tr><td><span class="mono">AZURE_SPEECH_KEY</span> / <span class="mono">AZURE_SPEECH_REGION</span></td><td>Azure 语音服务密钥与区域</td><td>仅服务端</td></tr>
+      <tr><td><span class="mono">AI_MONTHLY_BUDGET_USD</span></td><td>可选：自设月度用量提醒阈值</td><td>仅服务端</td></tr>
+    </table>
+  </div>
+
+  <h3>5.3 其他需要准备的资源</h3>
+  <div class="grid2">
+    <div class="card">
+      <h4>测试设备与素材</h4>
+      <ul class="tight" style="font-size:14px">
+        <li>iPhone（Safari）、安卓手机（Chrome）、iPad、电脑浏览器</li>
+        <li>3–5 段真实英语录音（不同水平，用于验证发音评估）</li>
+        <li>一个用于测试的邮箱（接收验证码）</li>
+        <li>两个测试账号（验证数据隔离）</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>需要你本人确认的事</h4>
+      <ul class="tight" style="font-size:14px">
+        <li>各 AI 服务商的<strong>音频保留与训练政策</strong>（注册时阅读条款，我会帮你整理成清单）</li>
+        <li>是否接受"语音临时传给第三方服务"并在产品内告知</li>
+        <li>月度预算上限（决定是否要加用量告警）</li>
+        <li>上面第 4.1 节的 7 个待确认项</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6 待确认 ============ -->
+<section id="open">
+  <div class="sec-head"><span class="sec-no">06</span><h2>需要你确认的技术选择</h2></div>
+  <p class="lead">下面这些点 PRD 没有写死、不同选法会影响体验或成本。我给了推荐项和理由，<b>你确认后再进入编码</b>，不会擅自假设。</p>
+
+  <div class="tbl-wrap">
+  <table>
+    <tr><th style="width:40px">#</th><th style="width:210px">待定问题</th><th style="width:220px">选项</th><th>我的推荐与理由</th></tr>
+    <tr><td>Q1</td><td>实时转文字用哪种方式</td><td>A. 准实时切片（10–15 秒）<br>B. 真流式（WebSocket）</td><td><b>A</b>：简单、可重试、成本低；先验证体验可接受，不够再升级 B</td></tr>
+    <tr><td>Q2</td><td>发音评估用哪家</td><td>A. Azure 语音服务<br>B. Speechace / 讯飞等专业评测</td><td><b>A 先验证</b>：有免费额度、维度最全、文档最成熟；不达标再换 B</td></tr>
+    <tr><td>Q3</td><td>Stress / Intonation 如何呈现</td><td>A. 合并为韵律分 + 词级提示<br>B. 两项分开显示（能评就评，不能就标"无法评估"）</td><td><b>A</b>：更符合"不编造评分"；若你坚持 B，也可实现但界面会出现"无法评估"</td></tr>
+    <tr><td>Q4</td><td>多段语音如何评测</td><td>A. 逐段评、加权汇总<br>B. 合并整段评</td><td><b>A</b>：稳定、可定位到片段；B 在长录音上更容易超时</td></tr>
+    <tr><td>Q5</td><td>词群/句式生成时机</td><td>A. 结束表达后自动生成<br>B. 用户点击按钮生成</td><td><b>A</b>：符合"每日学习闭环"；修正后提供手动"重新生成"</td></tr>
+    <tr><td>Q6</td><td>学习状态升级阈值</td><td>—</td><td>建议：Practicing = 至少开口 1 次；Developing = 至少 1 次独立正确使用；Familiar = ≥3 次且跨 ≥3 个日期；阈值写在配置里可调</td></tr>
+    <tr><td>Q7</td><td>登录方式</td><td>A. 邮箱验证码<br>B. 邮箱 + 密码<br>C. 加 Google 登录</td><td><b>A</b>：最省事、不用记密码；后续可加 C</td></tr>
+    <tr><td>Q8</td><td>部署与国内访问</td><td>A. 先用默认域名<br>B. 直接绑自定义域名</td><td>先 <b>A 实测</b>，若延迟明显再 B；Supabase 选新加坡/东京区域</td></tr>
+    <tr><td>Q9</td><td>界面语言</td><td>A. 中文界面 + 英文提示<br>B. 全英文界面</td><td><b>A</b>：符合 PRD"提示只显示英文"，其余界面用中文更好用</td></tr>
+  </table>
+  </div>
+
+  <div class="note ok">
+    <b>下一步：</b>你确认第 4.1 节与第 6 节的选项后，我会先产出"阶段 0"的可执行任务（技术验证样机的具体步骤 + 数据库建表脚本 + 环境变量清单），再按阶段推进。<b>确认之前不会开始写业务代码。</b>
+  </div>
+</section>
+
+<p class="foot">Say Something ☕ · MVP 开发计划 · 基于 PRD v1.2 · 本文件为技术分析与任务拆解，不含项目代码</p>
+
+</main>
+</body>
+</html>
