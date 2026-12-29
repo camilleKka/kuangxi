@@ -1713,8 +1713,13 @@ function renderSpeakResult(view) {
              <button class="btn btn-sm" data-act="copy-ai" data-id="${s.id}">复制给 AI 提炼</button>
              <span class="small muted">${wordsOf(text).length} 个词</span>
            </div>`
-        : `<div class="banner banner-warn" style="margin-top:0">这次没有拿到文字（手机浏览器可能不支持语音识别）。把你刚才说的内容写在这里，我照样可以给你修改建议和词群。</div>
-           <textarea class="edit-area" id="fillTranscript" style="min-height:110px" placeholder="Type or paste what you said…"></textarea>
+        : `<div class="banner banner-warn" style="margin-top:0">这次没有拿到文字。你用的浏览器（iPhone 上的 Safari、以及多数手机浏览器）没有提供语音识别接口，录音能留下，但不会自动变成文字。下面三个办法任选一个。</div>
+           <ol class="small" style="margin:0 0 10px 18px;line-height:1.85;color:#4b4034">
+             <li><b>边听边写</b>：点下面「本次录音」的播放键，用手机输入法的语音听写功能把内容说出来。</li>
+             <li><b>外部转写</b>：点录音卡片的「下载」，把文件上传到讯飞听见 / 豆包 / 剪映等工具转成文字，再粘到下面的框里。</li>
+             <li><b>换浏览器录音</b>：用电脑的 Chrome 或安卓 Chrome 打开同一个网址，录音时会自动转成文字。</li>
+           </ol>
+           <textarea class="edit-area" id="fillTranscript" style="min-height:110px" placeholder="把文字粘贴或听写到这里…"></textarea>
            <div class="row" style="margin-top:8px">
              <button class="btn btn-sm btn-primary" data-act="fill-transcript" data-id="${s.id}">生成修改建议与学习内容</button>
            </div>`}
