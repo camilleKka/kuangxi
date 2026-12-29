@@ -618,19 +618,182 @@ function exampleFromUser(text, keywords) {
   return hit.length > 150 ? hit.slice(0, 147).trim() + '…' : hit;
 }
 
-function extractClusters(text, sessionId) {
-  const usedKeys = new Set(state.words.filter(w => w.type === 'cluster').map(w => w.key));
-  const scored = CLUSTER_LIB.map((c, idx) => ({ c, idx, hits: keywordHits(text, c.keywords) }));
-  scored.sort((a, b) => b.hits - a.hits || a.idx - b.idx);
-  const picked = scored.filter(s => s.hits > 0).slice(0, 3);
-  if (picked.length < 3) {
-    const fallback = scored.filter(s => s.hits === 0 && !usedKeys.has(s.c.key));
-    for (const f of fallback) {
-      if (picked.length >= 3) break;
-      if (!picked.find(p => p.c.key === f.c.key)) picked.push(f);
+/* =========================================================
+   修改建议（本地规则引擎）
+   在用户原话基础上给出：错误修正 + 表达升级 + 口语填充词清理
+   ========================================================= */
+const FIX_RULES = [
+  ['I very like', 'I really like', 'very 不能直接修饰动词，用 really'],
+  ['I very enjoy', 'I really enjoy', 'very 不能直接修饰动词，用 really'],
+  ['I very want', 'I really want', 'very 不能直接修饰动词，用 really'],
+  ['I am agree', 'I agree', 'agree 本身是动词，不加 be'],
+  ['I am very agree', 'I totally agree', 'agree 前不加 be'],
+  ['discuss about', 'discuss', 'discuss 后面不加 about'],
+  ['explain me', 'explain to me', 'explain 后面接 to + 人'],
+  ['according to me', 'in my opinion', 'according to 不用于自己'],
+  ['more better', 'better', '比较级不叠加'],
+  ['most best', 'the best', '最高级不叠加'],
+  ['informations', 'information', 'information 是不可数名词'],
+  ['advices', 'advice', 'advice 是不可数名词'],
+  ['peoples', 'people', 'people 本身就是复数'],
+  ['I have went', 'I have gone', 'have 后面接过去分词'],
+  ['I have saw', 'I have seen', 'have 后面接过去分词'],
+  ["I've went", "I've gone", 'have 后面接过去分词'],
+  ["didn't went", "didn't go", 'did 后面接动词原形'],
+  ["don't went", "don't go", 'do 后面接动词原形'],
+  ["didn't saw", "didn't see", 'did 后面接动词原形'],
+  ['in the other hand', 'on the other hand', '固定搭配是 on the other hand'],
+  ['on other hand', 'on the other hand', '固定搭配是 on the other hand'],
+  ['make a photo', 'take a photo', '拍照用 take a photo'],
+  ['do a mistake', 'make a mistake', '犯错用 make a mistake'],
+  ['do mistakes', 'make mistakes', '犯错用 make mistakes'],
+  ['listen music', 'listen to music', 'listen 后面接 to'],
+  ['married with', 'married to', '结婚用 married to'],
+  ['depend of', 'depend on', 'depend 后面接 on'],
+  ['in nowadays', 'nowadays', 'nowadays 本身是副词'],
+  ['how to say', 'how do you say', '提问用 how do you say'],
+  ["I'm boring", "I'm bored", 'bored 指"我感到无聊"，boring 指"让人无聊"'],
+  ['I am boring', 'I am bored', 'bored 指"我感到无聊"，boring 指"让人无聊"'],
+  ['I feel boring', 'I feel bored', 'bored 指"我感到无聊"'],
+  ['very tired', 'exhausted', '换一个更具体的词，比 very tired 更有画面感'],
+  ['very good', 'great', 'great 比 very good 更自然'],
+  ['very bad', 'terrible', 'terrible 比 very bad 更有力度'],
+  ['very big', 'huge', 'huge 比 very big 更具体'],
+  ['very small', 'tiny', 'tiny 比 very small 更具体'],
+  ['very happy', 'delighted', 'delighted 比 very happy 更有层次'],
+  ['very important', 'crucial', 'crucial 比 very important 更精准'],
+  ['very interesting', 'fascinating', 'fascinating 比 very interesting 更生动'],
+  ['very difficult', 'tough', 'tough 在口语里更常用'],
+  ['very busy', 'swamped', 'swamped 是更地道的"忙翻了"'],
+  ['a lot of things', 'a lot', 'a lot of things 偏啰嗦，可直接说 a lot']
+];
+
+function rewriteText(input) {
+  let t = String(input || '').replace(/\s+/g, ' ').trim();
+  if (!t) return { corrected: '', changes: [], stats: { fixed: 0, upgraded: 0, cleaned: 0 } };
+  const changes = [];
+
+  // 1) 填充词
+  const beforeFill = t;
+  t = t.replace(/\b(um|uh|erm|hmm|ah)\b[,\s]*/gi, ' ');
+  t = t.replace(/\byou know\b[,\s]*/gi, ' ');
+  t = t.replace(/\s{2,}/g, ' ');
+  if (t !== beforeFill) {
+    changes.push({ kind: 'clean', before: (beforeFill.match(/\b(um|uh|erm|hmm|ah|you know)\b/i) || [''])[0] || '填充词', after: '（去掉）', reason: '去掉口头填充词，句子更干净、更自信' });
+  }
+
+  // 2) 重复词
+  const beforeDup = t;
+  t = t.replace(/\b([a-zA-Z']+)\s+\1\b/gi, '$1');
+  if (t !== beforeDup) {
+    const m = beforeDup.match(/\b([a-zA-Z']+)\s+\1\b/i);
+    changes.push({ kind: 'clean', before: m ? m[0] : '', after: m ? m[1] : '', reason: '同一个词连着说了两次，去掉一个' });
+  }
+
+  // 3) 规则修正
+  for (const [from, to, reason] of FIX_RULES) {
+    const re = new RegExp(from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'), 'gi');
+    if (!re.test(t)) continue;
+    re.lastIndex = 0;
+    t = t.replace(re, to);
+    const isUpgrade = /exhausted|great|terrible|huge|tiny|delighted|crucial|fascinating|tough|swamped/.test(to);
+    if (!changes.some(c => c.before.toLowerCase() === from.toLowerCase())) {
+      changes.push({ kind: isUpgrade ? 'upgrade' : 'error', before: from, after: to, reason });
     }
   }
-  return picked.slice(0, 3).map(({ c, hits }) => ({
+
+  // 4) a / an
+  t = t.replace(/\ba\s+([aeiou])/gi, (m0, v) => (m0[0] === 'A' ? 'An ' : 'an ') + v);
+  t = t.replace(/\ban\s+([bcdfgjklmnpqrstvwxyz])/gi, (m0, v) => (m0[0] === 'A' ? 'A ' : 'a ') + v);
+
+  // 5) 句首大写 + 句末标点
+  const sents = t.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+  const fixed = sents.map(s => {
+    let x = s.charAt(0).toUpperCase() + s.slice(1);
+    if (!/[.!?]$/.test(x)) x += '.';
+    // 单独的小写 i
+    x = x.replace(/\bi\b/g, 'I');
+    return x;
+  });
+  if (fixed.length && fixed.join(' ') !== t) {
+    if (!changes.some(c => c.kind === 'clean' && c.before === '大小写')) {
+      changes.push({ kind: 'clean', before: '首字母 / 标点 / I 的大小写', after: '已修正', reason: '句首大写、句末加标点，第一人称 I 永远大写' });
+    }
+  }
+  t = fixed.join(' ');
+
+  const stats = {
+    fixed: changes.filter(c => c.kind === 'error').length,
+    upgraded: changes.filter(c => c.kind === 'upgrade').length,
+    cleaned: changes.filter(c => c.kind === 'clean').length
+  };
+  return { corrected: t, changes, stats };
+}
+
+/* ---------- 从用户原文里直接提取的表达 ---------- */
+const PHRASE_BANK = [
+  { en: 'take up', zh: '开始学（爱好）' }, { en: 'get into', zh: '迷上，对…产生兴趣' },
+  { en: 'give it a try', zh: '试一试' }, { en: 'stick with it', zh: '坚持下去' },
+  { en: 'wind down', zh: '放松下来' }, { en: 'take it easy', zh: '别紧张，放轻松' },
+  { en: 'unwind', zh: '卸下疲惫' }, { en: 'slow pace of life', zh: '慢节奏的生活' },
+  { en: 'comfort food', zh: '治愈食物' }, { en: 'home-cooked', zh: '家常做的' },
+  { en: 'crave', zh: '特别想吃，嘴馋' }, { en: 'treat yourself', zh: '犒劳自己' },
+  { en: 'page-turner', zh: '引人入胜的书' }, { en: "can't put it down", zh: '爱不释手' },
+  { en: 'plot twist', zh: '情节反转' }, { en: 'get hooked', zh: '被吸引住' },
+  { en: 'hit the road', zh: '出发上路' }, { en: 'off the beaten path', zh: '小众路线' },
+  { en: 'must-see', zh: '必看之地' }, { en: 'in the zone', zh: '状态极佳' },
+  { en: 'warm up', zh: '热身' }, { en: 'push yourself', zh: '逼自己一把' },
+  { en: 'bounce back', zh: '振作起来' }, { en: 'keep going', zh: '继续坚持' },
+  { en: 'on the same page', zh: '想法一致' }, { en: 'see eye to eye', zh: '意见一致' },
+  { en: 'have a lot in common', zh: '有很多共同点' }, { en: 'get along with', zh: '与…相处融洽' },
+  { en: 'comfort zone', zh: '舒适区' }, { en: 'a turning point', zh: '转折点' },
+  { en: 'a blessing in disguise', zh: '塞翁失马' }, { en: 'look on the bright side', zh: '往好处看' },
+  { en: 'my cup of tea', zh: '我喜欢的类型' }, { en: 'not my thing', zh: '不是我的菜' },
+  { en: 'work-life balance', zh: '工作与生活的平衡' }, { en: 'career path', zh: '职业道路' },
+  { en: 'land a job', zh: '拿到一份工作' }, { en: 'small talk', zh: '闲聊' },
+  { en: 'break the ice', zh: '打破僵局' }, { en: 'a good listener', zh: '好的倾听者' },
+  { en: 'a breath of fresh air', zh: '让人耳目一新' }, { en: 'clear my head', zh: '清空头脑' },
+  { en: 'recharge', zh: '充电，恢复精力' }, { en: 'look forward to', zh: '期待' },
+  { en: 'come up with', zh: '想出（主意）' }, { en: 'deal with', zh: '处理，应对' },
+  { en: 'figure out', zh: '弄清楚' }, { en: 'keep up with', zh: '跟上' },
+  { en: 'spend time on', zh: '把时间花在…' }, { en: 'be into', zh: '热衷于' }
+];
+
+function extractUserPhrases(text) {
+  const raw = String(text || '');
+  const low = ' ' + raw.toLowerCase().replace(/[^a-z\s'-]/g, ' ') + ' ';
+  const sents = splitSentences(raw);
+  const out = [];
+  for (const p of PHRASE_BANK) {
+    const needle = p.en.toLowerCase();
+    const re = new RegExp('\\b' + needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b');
+    if (!re.test(low)) continue;
+    const sent = sents.find(s => re.test(s.toLowerCase())) || '';
+    out.push({ en: p.en, zh: p.zh, sentence: sent.length > 150 ? sent.slice(0, 147) + '…' : sent });
+  }
+  return out;
+}
+
+function scoreCluster(text, c) {
+  const low = String(text || '').toLowerCase();
+  const usedItems = c.items.filter(it => low.includes(it.en.toLowerCase())).map(it => it.en);
+  const score = keywordHits(text, c.keywords) * 2 + usedItems.length * 4;
+  let evidence = '';
+  if (usedItems.length) {
+    evidence = splitSentences(text).find(s => usedItems.some(it => s.toLowerCase().includes(it.toLowerCase()))) || '';
+  } else if (score > 0) {
+    evidence = exampleFromUser(text, c.keywords);
+  }
+  return { score, usedItems, evidence };
+}
+
+function extractClusters(text, sessionId) {
+  const scored = CLUSTER_LIB.map((c, idx) => ({ c, idx, ...scoreCluster(text, c) }));
+  const picked = scored
+    .filter(s => s.score >= 2)
+    .sort((a, b) => b.score - a.score || a.idx - b.idx)
+    .slice(0, 3);
+  return picked.map(({ c, score, usedItems, evidence }) => ({
     id: uid('w'),
     type: 'cluster',
     key: c.key,
@@ -638,8 +801,10 @@ function extractClusters(text, sessionId) {
     zh: c.zh,
     items: c.items.map(i => ({ ...i })),
     example: c.example,
-    userExample: hits > 0 ? exampleFromUser(text, c.keywords) : '',
-    matched: hits > 0,
+    userExample: evidence,
+    usedItems,
+    matched: true,
+    relevance: score,
     status: 'new',
     createdAt: new Date().toISOString(),
     sessionId,
@@ -647,14 +812,8 @@ function extractClusters(text, sessionId) {
   }));
 }
 
-function extractPattern(text, sessionId) {
-  const scored = PATTERN_LIB.map((p, idx) => {
-    const hits = keywordHits(text, p.keywords) + (SIGNALS[p.key] && SIGNALS[p.key].test(text) ? 4 : 0);
-    return { p, idx, hits };
-  });
-  scored.sort((a, b) => b.hits - a.hits || a.idx - b.idx);
-  const best = scored[0];
-  const p = best && best.hits > 0 ? best.p : PATTERN_LIB.find(x => x.key === 'one-thing');
+function buildPattern(key, sessionId, example, source, note) {
+  const p = PATTERN_LIB.find(x => x.key === key) || PATTERN_LIB[PATTERN_LIB.length - 1];
   return {
     id: uid('w'),
     type: 'pattern',
@@ -665,13 +824,44 @@ function extractPattern(text, sessionId) {
     zh: p.zh,
     scene: p.scene,
     example: p.example,
-    userExample: best && best.hits > 0 ? exampleFromUser(text, p.keywords) : '',
-    matched: best && best.hits > 0,
+    userExample: example || '',
+    source,          // used | upgrade | recommended
+    sourceNote: note || '',
+    matched: source !== 'recommended',
     status: 'new',
     createdAt: new Date().toISOString(),
     sessionId,
     practices: []
   };
+}
+
+const PATTERN_TRIGGERS = [
+  { re: /\bthe reason (why|i|that)\b/i, key: 'reason', note: '你原话里已经在解释原因，这个句式可以把它说得更完整' },
+  { re: /\bwhat i (like|love) most\b/i, key: 'like-most', note: '你原话里用了 What I like most，这正是今天的句式' },
+  { re: /\bused to\b/i, key: 'used-to', note: '你原话里对比了过去和现在，这个句式很适合反复用' },
+  { re: /\bnot just\b/i, key: 'not-just', note: '你原话里已经在往更深一层说，可以固定成这个句式' },
+  { re: /\bthe more\b.*\bthe more\b/i, key: 'the-more', note: '你用了"越…越…"，这个句式已经在你原话里了' },
+  { re: /\bsurprised me\b/i, key: 'surprised', note: '你原话里在强调最意外的一点' },
+  { re: /\balways (wanted|been)\b/i, key: 'always-wanted', note: '你原话里表达了长期的愿望，这个句式正好承接' },
+  { re: /\beven though\b/i, key: 'even-though', note: '你原话里有让步转折，可以固定成这个句式' },
+  { re: /\b(one|the one) thing\b/i, key: 'one-thing', note: '你原话里在总结经验，适合用这个句式收尾' },
+  { re: /\bmakes? me feel\b/i, key: 'makes-me-feel', note: '你原话里把感受和情境连起来了，这个句式可以复用' },
+  { re: /\bbecause\b/i, key: 'reason', note: '你说了原因，可以升级成 The reason why … is that …', upgrade: true },
+  { re: /\bbut\b/i, key: 'used-to', note: '你有转折，可以升级成 I used to …, but now I …', upgrade: true },
+  { re: /\b(i )?(think|feel|believe|realize|learned)\b/i, key: 'one-thing', note: '你在表达看法，可以升级成 One thing I learned is that …', upgrade: true }
+];
+
+function extractPattern(text, sessionId) {
+  const sents = splitSentences(text);
+  for (const trig of PATTERN_TRIGGERS.filter(t => !t.upgrade)) {
+    const sent = sents.find(s => trig.re.test(s));
+    if (sent) return buildPattern(trig.key, sessionId, sent.length > 150 ? sent.slice(0, 147) + '…' : sent, 'used', trig.note);
+  }
+  for (const trig of PATTERN_TRIGGERS.filter(t => t.upgrade)) {
+    const sent = sents.find(s => trig.re.test(s));
+    if (sent) return buildPattern(trig.key, sessionId, sent.length > 150 ? sent.slice(0, 147) + '…' : sent, 'upgrade', trig.note);
+  }
+  return buildPattern('one-thing', sessionId, '', 'recommended', '今天没有找到可以承接的句式，先给一个通用收尾句式');
 }
 
 function extractQuote(text) {
@@ -686,16 +876,19 @@ function extractQuote(text) {
 }
 
 function createDailyLearning(session) {
-  const text = session.edited || session.raw || '';
-  const clusters = extractClusters(text, session.id);
-  const pattern = extractPattern(text, session.id);
-  const quote = extractQuote(text);
-  state.words.push(...clusters, pattern);
+  const text = (session.edited || session.raw || '').trim();
+  const clusters = text ? extractClusters(text, session.id) : [];
+  const pattern = text ? extractPattern(text, session.id) : null;
+  const quote = text ? extractQuote(text) : null;
+  session.rewrite = rewriteText(text);
+  session.phrases = text ? extractUserPhrases(text) : [];
+  state.words.push(...clusters);
+  if (pattern) state.words.push(pattern);
   session.clusterIds = clusters.map(c => c.id);
-  session.patternId = pattern.id;
+  session.patternId = pattern ? pattern.id : null;
   session.quote = quote;
   saveState();
-  return { clusters, pattern, quote };
+  return { clusters, pattern, quote, phrases: session.phrases, rewrite: session.rewrite };
 }
 
 /* =========================================================
@@ -903,22 +1096,26 @@ function clusterCardHTML(w, opts = {}) {
       <div class="zh">${esc(w.zh)}</div>
       ${items}
       <div class="ex-line">${playBtn(w.example)}<span class="ex-t"><i>Example</i>${esc(w.example)}</span></div>
-      ${w.userExample ? `<div class="user-ex"><i>你当天说</i>${esc(w.userExample)}</div>` : ''}
+      ${w.userExample ? `<div class="user-ex"><i>依据你原文</i>${esc(w.userExample)}</div>` : ''}
       ${opts.actions || ''}
     </div>`;
 }
 
 function patternCardHTML(w, opts = {}) {
   const parts = (w.parts || []).map(p => `<span>${esc(p)}</span>`).join('');
+  const srcTag = w.source === 'used' ? '<span class="tag t-ok">来自你原话</span>'
+    : (w.source === 'upgrade' ? '<span class="tag t-warn">可升级的句式</span>'
+      : '<span class="tag t-gray">通用句式</span>');
   return `
     <div class="pattern-card">
-      <div class="row"><span class="tag t-blue">Sentence Pattern</span>${opts.showStatus ? statusBadge(w.status) : ''}</div>
+      <div class="row"><span class="tag t-blue">Sentence Pattern</span>${srcTag}${opts.showStatus ? statusBadge(w.status) : ''}</div>
       <div class="pattern-struct">${esc(w.structure)}</div>
       <div class="pattern-parts">${parts}</div>
       <div class="zh small muted">${esc(w.zh)}</div>
       <div class="small" style="margin-top:6px"><b>使用场景：</b>${esc(w.scene)}</div>
+      ${w.sourceNote ? `<div class="small muted" style="margin-top:6px">${esc(w.sourceNote)}</div>` : ''}
       <div class="ex-line" style="margin-top:8px">${playBtn(w.example)}<span class="ex-t"><i>Example</i>${esc(w.example)}</span></div>
-      ${w.userExample ? `<div class="user-ex"><i>你当天说</i>${esc(w.userExample)}</div>` : ''}
+      ${w.userExample ? `<div class="user-ex"><i>依据你原文</i>${esc(w.userExample)}</div>` : ''}
       ${opts.actions || ''}
     </div>`;
 }
@@ -1208,6 +1405,8 @@ function finalizeSession(text, dur, assessment) {
     };
     state.sessions.push(session);
     if (parent) session.comparison = compareRounds(parent, session);
+    session.rewrite = rewriteText(text);
+    session.phrases = text ? extractUserPhrases(text) : [];
     logTime('speaking', dur, '第二次表达', today(), session.id);
   } else {
     session = {
@@ -1300,6 +1499,47 @@ function renderSpeak() {
   transcriptDisplay(speak.text, '');
 }
 
+function rewriteHTML(rw) {
+  if (!rw) return '';
+  const hasText = (rw.corrected || '').trim();
+  if (!hasText) return '<div class="small muted">还没有文字内容。</div>';
+  const changes = rw.changes || [];
+  const list = changes.length
+    ? `<div class="fix-list">${changes.map(c => `
+        <div class="fix-row">
+          <span class="tag ${c.kind === 'error' ? 't-bad' : (c.kind === 'upgrade' ? 't-blue' : 't-gray')}">${c.kind === 'error' ? '修正' : (c.kind === 'upgrade' ? '升级' : '清理')}</span>
+          <span class="fix-body">
+            <span class="fix-diff"><s>${esc(c.before)}</s> → <b>${esc(c.after)}</b></span>
+            <span class="fix-why">${esc(c.reason)}</span>
+          </span>
+        </div>`).join('')}</div>`
+    : `<div class="banner banner-ok" style="margin:0">没有发现明显的语法问题，表达已经比较干净。</div>`;
+  return `
+    <div class="rewrite-box">
+      <div class="rewrite-label">修改后的版本（保留你的原意，只改表达）</div>
+      <div class="rewrite-text" id="rewriteText">${esc(rw.corrected)}</div>
+      <div class="row" style="margin-top:8px">
+        ${playBtn(rw.corrected, '播放修改后的版本')}
+        <span class="small muted">${rw.stats ? `修正 ${rw.stats.fixed} · 升级 ${rw.stats.upgraded} · 清理 ${rw.stats.cleaned}` : ''}</span>
+      </div>
+    </div>
+    ${list}
+    <div class="small muted" style="margin-top:8px">以上由本地规则引擎生成：只处理常见错误、口头填充词和更自然的用词，不做整段重写。正式版会由语言模型给出更贴近你风格的改写。</div>`;
+}
+
+function phrasesHTML(phrases) {
+  if (!phrases || !phrases.length) return '';
+  return `
+    <div class="sec-title"><span class="dot"></span>你原文里已经用到的表达</div>
+    <div class="phrase-grid">
+      ${phrases.map(p => `
+        <div class="phrase-card">
+          <div class="row" style="gap:6px">${playBtn(p.en)}<b>${esc(p.en)}</b><span class="small muted">${esc(p.zh)}</span></div>
+          ${p.sentence ? `<div class="small muted" style="margin-top:4px">${esc(p.sentence)}</div>` : ''}
+        </div>`).join('')}
+    </div>`;
+}
+
 function renderSpeakResult(view) {
   const s = findSession(speak.resultId);
   if (!s) { speak.phase = 'idle'; renderSpeak(); return; }
@@ -1307,30 +1547,51 @@ function renderSpeakResult(view) {
   const clusters = (s.clusterIds || []).map(id => findWord(id)).filter(Boolean);
   const pattern = s.patternId ? findWord(s.patternId) : null;
   const parent = s.parentId ? findSession(s.parentId) : null;
+  const text = (s.edited || s.raw || '').trim();
+  const rw = s.rewrite || rewriteText(text);
+  const phrases = s.phrases || (text ? extractUserPhrases(text) : []);
 
   view.innerHTML = `
     <div class="page-head">
       <h1>${isRound2 ? '第二次表达' : '表达完成'}</h1>
-      <p>${fmtDateCN(s.date)} · 时长 ${fmtDur(s.durationSec)} · ${isRound2 ? '与第一次表达对比' : '今日学习已生成'}</p>
+      <p>${fmtDateCN(s.date)} · 时长 ${fmtDur(s.durationSec)} · ${isRound2 ? '与第一次表达对比' : '已生成修改建议与今日学习'}</p>
+    </div>
+
+    <div class="card">
+      <div class="sec-title" style="margin-top:0"><span class="dot"></span>你说的话</div>
+      ${text
+        ? `<div class="say-box" id="sayBox">${esc(text)}</div>
+           <div class="row" style="margin-top:8px">
+             ${playBtn(text, '播放你说的内容')}
+             <button class="btn btn-sm" data-act="copy-text" data-id="${s.id}">复制原文</button>
+             <span class="small muted">${wordsOf(text).length} 个词</span>
+           </div>`
+        : `<div class="banner banner-warn" style="margin-top:0">这次没有拿到文字（手机浏览器可能不支持语音识别）。把你刚才说的内容写在这里，我照样可以给你修改建议和词群。</div>
+           <textarea class="edit-area" id="fillTranscript" style="min-height:110px" placeholder="Type or paste what you said…"></textarea>
+           <div class="row" style="margin-top:8px">
+             <button class="btn btn-sm btn-primary" data-act="fill-transcript" data-id="${s.id}">生成修改建议与学习内容</button>
+           </div>`}
+      ${text ? `
+      <details class="edit-details" style="margin-top:12px">
+        <summary>修正识别错误（原始转录会单独保留）</summary>
+        <textarea class="edit-area" id="editTranscript" data-input="edit-transcript" placeholder="在这里修正识别错误的单词或句子…">${esc(s.edited || '')}</textarea>
+        <div class="row" style="margin-top:8px">
+          <button class="btn btn-sm btn-primary" data-act="save-edit" data-id="${s.id}">保存修正</button>
+          ${!isRound2 ? `<button class="btn btn-sm" data-act="regen-learning" data-id="${s.id}">按修正后的文字重新生成</button>` : ''}
+          <span class="small muted" id="editHint"></span>
+        </div>
+        ${s.raw && s.raw !== s.edited ? `<details style="margin-top:8px"><summary class="small muted">查看原始转录</summary><div class="transcript-box" style="min-height:auto;max-height:120px;margin-top:6px">${esc(s.raw)}</div></details>` : ''}
+      </details>` : ''}
+    </div>
+
+    <div class="card">
+      <div class="sec-title" style="margin-top:0"><span class="dot"></span>修改建议</div>
+      ${rewriteHTML(rw)}
     </div>
 
     <div class="card">
       <div class="sec-title" style="margin-top:0"><span class="dot"></span>Pronunciation Assessment</div>
       ${assessmentHTML(s.assessment)}
-    </div>
-
-    <div class="card">
-      <div class="sec-title" style="margin-top:0"><span class="dot"></span>Transcript</div>
-      <div class="small muted" style="margin-bottom:6px">原始转录（ASR 产生，不会被修改）</div>
-      <div class="transcript-box" style="min-height:auto;max-height:140px">${esc(s.raw || '（没有文字，可在下方手动补录）')}</div>
-      <div class="small muted" style="margin:12px 0 6px">修正版（可手动修正，与原始转录分开保存）</div>
-      <textarea class="edit-area" id="editTranscript" data-input="edit-transcript" placeholder="在这里修正识别错误的单词或句子…">${esc(s.edited || '')}</textarea>
-      <div class="row" style="margin-top:8px">
-        <button class="btn btn-sm btn-primary" data-act="save-edit" data-id="${s.id}">保存修正</button>
-        ${!isRound2 ? `<button class="btn btn-sm" data-act="regen-learning" data-id="${s.id}">根据修正文本重新生成学习内容</button>` : ''}
-        <span class="small muted" id="editHint"></span>
-      </div>
-      ${!isRound2 ? `<div class="small muted" style="margin-top:4px">修改文字并保存后，可点击"重新生成"更新词群、句式与金句（若已开始练习，则保留现有内容）。</div>` : ''}
     </div>
 
     ${isRound2 ? `
@@ -1340,11 +1601,11 @@ function renderSpeakResult(view) {
       </div>` : `
       <div class="card">
         <div class="sec-title" style="margin-top:0"><span class="dot"></span>Today's Learning</div>
-        <div class="learn-grid">
-          ${clusters.map(c => clusterCardHTML(c)).join('')}
-        </div>
+        ${clusters.length ? `<div class="learn-grid">${clusters.map(c => clusterCardHTML(c)).join('')}</div>`
+          : `<div class="banner banner-warn" style="margin-top:0">今天的内容里没有提炼出足够相关的词群。先把内容说具体一点（人、地点、发生了什么），词群会更贴。</div>`}
         ${pattern ? `<div style="margin-top:14px">${patternCardHTML(pattern)}</div>` : ''}
-        ${s.quote ? `<div style="margin-top:14px">${quoteCardHTML(s.quote)}</div>` : ''}
+        ${phrases.length ? `<div style="margin-top:16px">${phrasesHTML(phrases)}</div>` : ''}
+        ${s.quote ? `<div style="margin-top:16px"><div class="sec-title"><span class="dot"></span>Daily Quote</div>${quoteCardHTML(s.quote)}</div>` : ''}
         <div class="row" style="margin-top:16px">
           <button class="btn btn-accent" data-act="start-round2" data-id="${s.id}">Start Second Speaking</button>
           <button class="btn" data-act="new-session">再录一段新的表达</button>
@@ -1870,10 +2131,54 @@ function saveEdit(id) {
   if (!s) return;
   const ta = $('#editTranscript');
   s.edited = ta ? ta.value : s.edited;
+  s.rewrite = rewriteText(s.edited || s.raw || '');
   saveState();
   const hint = $('#editHint');
   if (hint) hint.textContent = '已保存，原始转录保持不变';
-  toast('修正已保存');
+  toast('修正已保存，修改建议已更新');
+  renderSpeak();
+}
+
+/* 没有转写文字时，在结果页补写内容 */
+function fillTranscript(id) {
+  const s = findSession(id);
+  if (!s) return;
+  const ta = $('#fillTranscript');
+  const text = ta ? ta.value.trim() : '';
+  if (!text) { toast('先写一两句吧'); return; }
+  s.raw = text;
+  s.edited = text;
+  s.rewrite = rewriteText(text);
+  s.phrases = extractUserPhrases(text);
+  if (s.round === 1) {
+    state.words = state.words.filter(w => w.sessionId !== s.id);
+    s.clusterIds = []; s.patternId = null; s.quote = null;
+    createDailyLearning(s);
+  }
+  saveState();
+  renderSpeak();
+  toast('已生成修改建议与学习内容');
+}
+
+function copySessionText(id) {
+  const s = findSession(id);
+  if (!s) return;
+  const text = s.edited || s.raw || '';
+  if (!text) return;
+  const done = () => toast('原文已复制');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else fallbackCopy(text, done);
+}
+function fallbackCopy(text, done) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); done(); } catch (e) { toast('复制失败，请手动选中复制'); }
+  ta.remove();
 }
 
 /* 根据用户修正后的文本重新生成当天的词群、句式与金句 */
@@ -1919,6 +2224,8 @@ function handleAction(act, el, e) {
     case 'discard-draft': clearDraft(); speak.restored = true; renderSpeak(); toast('已丢弃草稿'); break;
     case 'save-edit': saveEdit(el.dataset.id); break;
     case 'regen-learning': regenLearning(el.dataset.id); break;
+    case 'fill-transcript': fillTranscript(el.dataset.id); break;
+    case 'copy-text': copySessionText(el.dataset.id); break;
     case 'start-round2': startRound2(el.dataset.id); break;
     case 'new-session': resetSpeak('round1'); renderSpeak(); window.scrollTo({ top: 0, behavior: 'smooth' }); break;
     case 'go-history': location.hash = '#/history'; break;

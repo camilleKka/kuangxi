@@ -148,6 +148,24 @@ main{display:block;padding-top:22px;padding-bottom:60px;min-height:70vh}
 .play-btn:hover{background:var(--coffee-soft);border-color:#d9c2a3}
 .play-btn svg{display:block}
 
+/* ---------- 结果页：原文 / 修改建议 ---------- */
+.say-box{background:#fbf7f0;border:1px solid var(--line);border-left:3px solid var(--coffee);border-radius:10px;padding:14px 16px;font-size:16px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+.edit-details summary{cursor:pointer;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:8px}
+.edit-details summary:hover{color:var(--ink)}
+.rewrite-box{background:var(--ok-bg);border:1px solid #c3dfcf;border-radius:12px;padding:12px 14px}
+.rewrite-label{font-size:11.5px;font-weight:700;color:var(--ok);letter-spacing:.04em;margin-bottom:6px}
+.rewrite-text{font-size:15.5px;line-height:1.8;color:#1f3f33;white-space:pre-wrap;word-break:break-word}
+.fix-list{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.fix-row{display:flex;gap:9px;align-items:flex-start;background:#fbf7f0;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.fix-body{flex:1;min-width:0}
+.fix-diff{display:block;font-size:13.5px;line-height:1.6}
+.fix-diff s{color:var(--bad)}
+.fix-diff b{color:var(--ok)}
+.fix-why{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.phrase-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:680px){.phrase-grid{grid-template-columns:1fr}}
+.phrase-card{background:#fbf7f0;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13.5px}
+
 /* ---------- learning cards ---------- */
 .learn-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 @media(max-width:900px){.learn-grid{grid-template-columns:1fr}}
