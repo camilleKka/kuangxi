@@ -2007,6 +2007,12 @@ function init() {
   });
   if (!location.hash) location.hash = '#/speak';
   renderRoute();
+  // 注册 service worker，让「添加到主屏幕 / 安装应用」可用（仅 https 与 localhost 生效）
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => { /* 安装提示不可用时静默忽略 */ });
+    });
+  }
   // 离开页面时停止语音朗读
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && window.speechSynthesis) { /* 允许继续播放，不做处理 */ }
