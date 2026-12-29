@@ -91,20 +91,20 @@ const TOPICS = [
 
 /* ---------- 内置词群库（演示版规则匹配用） ---------- */
 const CLUSTER_LIB = [
-  { key: 'wind-down', title: 'Wind Down', zh: '结束忙碌，慢慢放松下来', items: [{ en: 'wind down', zh: '放松下来' }, { en: 'unwind', zh: '卸下疲惫' }, { en: 'take it easy', zh: '别紧张，放轻松' }, { en: 'at a slow pace', zh: '慢节奏地' }], example: 'After a long day, I like to wind down with a cup of tea.', keywords: ['relax', 'tired', 'evening', 'coffee', 'tea', 'weekend', 'sleep', 'rest', 'calm'] },
-  { key: 'new-hobby', title: 'Pick Up a New Hobby', zh: '开始并坚持一项新爱好', items: [{ en: 'take up', zh: '开始学（爱好）' }, { en: 'get into', zh: '迷上，对…产生兴趣' }, { en: 'give it a try', zh: '试一试' }, { en: 'stick with it', zh: '坚持下去' }], example: 'I decided to take up badminton last year and I am really getting into it.', keywords: ['hobby', 'badminton', 'learn', 'practice', 'sport', 'try', 'guitar', 'paint', 'cook'] },
-  { key: 'page-turner', title: 'A Real Page-Turner', zh: '引人入胜、让人放不下的书或电影', items: [{ en: 'page-turner', zh: '引人入胜的书' }, { en: "can't put it down", zh: '爱不释手' }, { en: 'get hooked', zh: '被吸引住' }, { en: 'plot twist', zh: '情节反转' }], example: "The book was such a page-turner that I couldn't put it down.", keywords: ['book', 'read', 'novel', 'story', 'movie', 'film', 'watch', 'author', 'chapter'] },
-  { key: 'hit-road', title: 'Hit the Road', zh: '出发上路，去探索一座城市', items: [{ en: 'hit the road', zh: '出发上路' }, { en: 'off the beaten path', zh: '小众路线' }, { en: 'soak up the atmosphere', zh: '沉浸在氛围里' }, { en: 'a must-see', zh: '必看之地' }], example: 'We hit the road early and explored a few places off the beaten path.', keywords: ['travel', 'city', 'visit', 'trip', 'journey', 'abroad', 'tour', 'country', 'place'] },
-  { key: 'comfort-food', title: 'Comfort Food', zh: '治愈人心的食物', items: [{ en: 'comfort food', zh: '治愈食物' }, { en: 'crave', zh: '特别想吃，嘴馋' }, { en: 'home-cooked', zh: '家常做的' }, { en: 'treat yourself', zh: '犒劳自己' }], example: 'Nothing beats home-cooked comfort food after a stressful week.', keywords: ['food', 'eat', 'cook', 'restaurant', 'meal', 'dinner', 'lunch', 'breakfast', 'dish', 'taste', 'delicious'] },
-  { key: 'in-zone', title: 'In the Zone', zh: '运动时进入最佳状态', items: [{ en: 'in the zone', zh: '状态极佳' }, { en: 'warm up', zh: '热身' }, { en: 'push yourself', zh: '逼自己一把' }, { en: 'work up a sweat', zh: '出汗' }], example: 'Once I warm up, I feel completely in the zone.', keywords: ['run', 'gym', 'exercise', 'badminton', 'basketball', 'football', 'play', 'training', 'workout', 'sport'] },
-  { key: 'bounce-back', title: 'Bounce Back', zh: '遇到挫折后重新振作', items: [{ en: 'bounce back', zh: '振作起来' }, { en: 'go through a rough patch', zh: '经历低谷' }, { en: 'keep going', zh: '继续坚持' }, { en: 'learn the hard way', zh: '吃了苦头才学会' }], example: 'It took me a while to bounce back, but I kept going.', keywords: ['hard', 'difficult', 'challenge', 'fail', 'mistake', 'struggle', 'overcome', 'problem', 'tough', 'give up'] },
-  { key: 'same-page', title: 'On the Same Page', zh: '与人相处融洽、想法一致', items: [{ en: 'on the same page', zh: '想法一致' }, { en: 'see eye to eye', zh: '意见一致' }, { en: 'have a lot in common', zh: '有很多共同点' }, { en: 'get along with', zh: '与…相处融洽' }], example: "My best friend and I have a lot in common, so we get along really well.", keywords: ['friend', 'people', 'person', 'colleague', 'family', 'interesting', 'talk', 'together', 'classmate'] },
-  { key: 'comfort-zone', title: 'Step Out of Your Comfort Zone', zh: '走出舒适区，挑战自己', items: [{ en: 'comfort zone', zh: '舒适区' }, { en: 'challenge yourself', zh: '挑战自己' }, { en: 'grow as a person', zh: '个人成长' }, { en: 'a turning point', zh: '转折点' }], example: 'Speaking in public was a turning point that pushed me to grow as a person.', keywords: ['change', 'grow', 'growth', 'new', 'year', 'goal', 'dream', 'future', 'challenge', 'afraid'] },
-  { key: 'blessing', title: 'A Blessing in Disguise', zh: '看似坏事，结果却不错', items: [{ en: 'a blessing in disguise', zh: '塞翁失马' }, { en: 'look on the bright side', zh: '往好处看' }, { en: 'make the best of', zh: '充分利用' }, { en: 'turn out well', zh: '结果不错' }], example: 'Missing that train turned out to be a blessing in disguise.', keywords: ['lucky', 'unexpected', 'surprise', 'happen', 'chance', 'opportunity', 'accident'] },
-  { key: 'cup-of-tea', title: 'My Cup of Tea', zh: '表达喜欢或不喜欢', items: [{ en: 'my cup of tea', zh: '我喜欢的类型' }, { en: 'not my thing', zh: '不是我的菜' }, { en: 'appeal to me', zh: '吸引我' }, { en: 'be into', zh: '热衷于' }], example: 'Classical music is not really my cup of tea, but jazz really appeals to me.', keywords: ['like', 'love', 'enjoy', 'favorite', 'prefer', 'interest', 'hate', 'boring'] },
-  { key: 'career', title: 'Land a Job', zh: '职业选择与工作状态', items: [{ en: 'land a job', zh: '拿到一份工作' }, { en: 'career path', zh: '职业道路' }, { en: 'work-life balance', zh: '工作与生活的平衡' }, { en: 'a dead-end job', zh: '没有发展的工作' }], example: 'I want a career path that gives me a healthy work-life balance.', keywords: ['job', 'work', 'career', 'office', 'company', 'boss', 'salary', 'interview', 'profession'] },
-  { key: 'small-talk', title: 'Small Talk', zh: '闲聊与开启对话', items: [{ en: 'small talk', zh: '闲聊' }, { en: 'break the ice', zh: '打破僵局' }, { en: 'keep the conversation going', zh: '让对话继续' }, { en: 'a good listener', zh: '好的倾听者' }], example: 'A simple question about the weather is a great way to break the ice.', keywords: ['conversation', 'chat', 'speak', 'english', 'language', 'communicate', 'listen'] },
-  { key: 'fresh-air', title: 'A Breath of Fresh Air', zh: '让人耳目一新、透口气', items: [{ en: 'a breath of fresh air', zh: '让人耳目一新' }, { en: 'clear my head', zh: '清空头脑' }, { en: 'get some fresh air', zh: '透透气' }, { en: 'recharge', zh: '充电，恢复精力' }], example: 'A short walk in the park always helps me clear my head.', keywords: ['walk', 'park', 'nature', 'weather', 'morning', 'outside', 'sun', 'rain', 'sky', 'trip'] }
+  { key: 'wind-down', title: 'Wind Down', zh: '结束忙碌，慢慢放松下来', items: [{ en: 'wind down', zh: '放松下来' }, { en: 'unwind', zh: '卸下疲惫' }, { en: 'take it easy', zh: '别紧张，放轻松' }, { en: 'at a slow pace', zh: '慢节奏地' }], example: 'After a long day, I like to wind down with a cup of tea.', keywords: ['relax', 'tired', 'evening', 'coffee', 'tea', 'weekend', 'sleep', 'rest', 'calm'] , theme: 'daily' },
+  { key: 'new-hobby', title: 'Pick Up a New Hobby', zh: '开始并坚持一项新爱好', items: [{ en: 'take up', zh: '开始学（爱好）' }, { en: 'get into', zh: '迷上，对…产生兴趣' }, { en: 'give it a try', zh: '试一试' }, { en: 'stick with it', zh: '坚持下去' }], example: 'I decided to take up badminton last year and I am really getting into it.', keywords: ['hobby', 'badminton', 'learn', 'practice', 'sport', 'try', 'guitar', 'paint', 'cook'] , theme: 'daily' },
+  { key: 'page-turner', title: 'A Real Page-Turner', zh: '引人入胜、让人放不下的书或电影', items: [{ en: 'page-turner', zh: '引人入胜的书' }, { en: "can't put it down", zh: '爱不释手' }, { en: 'get hooked', zh: '被吸引住' }, { en: 'plot twist', zh: '情节反转' }], example: "The book was such a page-turner that I couldn't put it down.", keywords: ['book', 'read', 'novel', 'story', 'movie', 'film', 'watch', 'author', 'chapter'] , theme: 'art' },
+  { key: 'hit-road', title: 'Hit the Road', zh: '出发上路，去探索一座城市', items: [{ en: 'hit the road', zh: '出发上路' }, { en: 'off the beaten path', zh: '小众路线' }, { en: 'soak up the atmosphere', zh: '沉浸在氛围里' }, { en: 'a must-see', zh: '必看之地' }], example: 'We hit the road early and explored a few places off the beaten path.', keywords: ['travel', 'city', 'visit', 'trip', 'journey', 'abroad', 'tour', 'country', 'place'] , theme: 'travel' },
+  { key: 'comfort-food', title: 'Comfort Food', zh: '治愈人心的食物', items: [{ en: 'comfort food', zh: '治愈食物' }, { en: 'crave', zh: '特别想吃，嘴馋' }, { en: 'home-cooked', zh: '家常做的' }, { en: 'treat yourself', zh: '犒劳自己' }], example: 'Nothing beats home-cooked comfort food after a stressful week.', keywords: ['food', 'eat', 'cook', 'restaurant', 'meal', 'dinner', 'lunch', 'breakfast', 'dish', 'taste', 'delicious'] , theme: 'food' },
+  { key: 'in-zone', title: 'In the Zone', zh: '运动时进入最佳状态', items: [{ en: 'in the zone', zh: '状态极佳' }, { en: 'warm up', zh: '热身' }, { en: 'push yourself', zh: '逼自己一把' }, { en: 'work up a sweat', zh: '出汗' }], example: 'Once I warm up, I feel completely in the zone.', keywords: ['run', 'gym', 'exercise', 'badminton', 'basketball', 'football', 'play', 'training', 'workout', 'sport'] , theme: 'sport' },
+  { key: 'bounce-back', title: 'Bounce Back', zh: '遇到挫折后重新振作', items: [{ en: 'bounce back', zh: '振作起来' }, { en: 'go through a rough patch', zh: '经历低谷' }, { en: 'keep going', zh: '继续坚持' }, { en: 'learn the hard way', zh: '吃了苦头才学会' }], example: 'It took me a while to bounce back, but I kept going.', keywords: ['hard', 'difficult', 'challenge', 'fail', 'mistake', 'struggle', 'overcome', 'problem', 'tough', 'give up'] , theme: 'growth' },
+  { key: 'same-page', title: 'On the Same Page', zh: '与人相处融洽、想法一致', items: [{ en: 'on the same page', zh: '想法一致' }, { en: 'see eye to eye', zh: '意见一致' }, { en: 'have a lot in common', zh: '有很多共同点' }, { en: 'get along with', zh: '与…相处融洽' }], example: "My best friend and I have a lot in common, so we get along really well.", keywords: ['friend', 'people', 'person', 'colleague', 'family', 'interesting', 'talk', 'together', 'classmate'] , theme: 'people' },
+  { key: 'comfort-zone', title: 'Step Out of Your Comfort Zone', zh: '走出舒适区，挑战自己', items: [{ en: 'comfort zone', zh: '舒适区' }, { en: 'challenge yourself', zh: '挑战自己' }, { en: 'grow as a person', zh: '个人成长' }, { en: 'a turning point', zh: '转折点' }], example: 'Speaking in public was a turning point that pushed me to grow as a person.', keywords: ['change', 'grow', 'growth', 'new', 'year', 'goal', 'dream', 'future', 'challenge', 'afraid'] , theme: 'growth' },
+  { key: 'blessing', title: 'A Blessing in Disguise', zh: '看似坏事，结果却不错', items: [{ en: 'a blessing in disguise', zh: '塞翁失马' }, { en: 'look on the bright side', zh: '往好处看' }, { en: 'make the best of', zh: '充分利用' }, { en: 'turn out well', zh: '结果不错' }], example: 'Missing that train turned out to be a blessing in disguise.', keywords: ['lucky', 'unexpected', 'surprise', 'happen', 'chance', 'opportunity', 'accident'] , theme: 'growth' },
+  { key: 'cup-of-tea', title: 'My Cup of Tea', zh: '表达喜欢或不喜欢', items: [{ en: 'my cup of tea', zh: '我喜欢的类型' }, { en: 'not my thing', zh: '不是我的菜' }, { en: 'appeal to me', zh: '吸引我' }, { en: 'be into', zh: '热衷于' }], example: 'Classical music is not really my cup of tea, but jazz really appeals to me.', keywords: ['like', 'love', 'enjoy', 'favorite', 'prefer', 'interest', 'hate', 'boring'] , theme: 'art' },
+  { key: 'career', title: 'Land a Job', zh: '职业选择与工作状态', items: [{ en: 'land a job', zh: '拿到一份工作' }, { en: 'career path', zh: '职业道路' }, { en: 'work-life balance', zh: '工作与生活的平衡' }, { en: 'a dead-end job', zh: '没有发展的工作' }], example: 'I want a career path that gives me a healthy work-life balance.', keywords: ['job', 'work', 'career', 'office', 'company', 'boss', 'salary', 'interview', 'profession'] , theme: 'work' },
+  { key: 'small-talk', title: 'Small Talk', zh: '闲聊与开启对话', items: [{ en: 'small talk', zh: '闲聊' }, { en: 'break the ice', zh: '打破僵局' }, { en: 'keep the conversation going', zh: '让对话继续' }, { en: 'a good listener', zh: '好的倾听者' }], example: 'A simple question about the weather is a great way to break the ice.', keywords: ['conversation', 'chat', 'speak', 'english', 'language', 'communicate', 'listen'] , theme: 'people' },
+  { key: 'fresh-air', title: 'A Breath of Fresh Air', zh: '让人耳目一新、透口气', items: [{ en: 'a breath of fresh air', zh: '让人耳目一新' }, { en: 'clear my head', zh: '清空头脑' }, { en: 'get some fresh air', zh: '透透气' }, { en: 'recharge', zh: '充电，恢复精力' }], example: 'A short walk in the park always helps me clear my head.', keywords: ['walk', 'park', 'nature', 'weather', 'morning', 'outside', 'sun', 'rain', 'sky', 'trip'], theme: 'daily' }
 ];
 
 /* ---------- 内置句式库 ---------- */
@@ -787,13 +787,54 @@ function scoreCluster(text, c) {
   return { score, usedItems, evidence };
 }
 
+/* ---------- 话题推断：让兜底词群也贴近你说的内容 ---------- */
+const THEME_KEYWORDS = {
+  art: ['music', 'song', 'concert', 'piano', 'guitar', 'sing', 'book', 'novel', 'read', 'movie', 'film', 'author', 'story', 'classical', 'art', 'painting', 'poem'],
+  food: ['food', 'eat', 'cook', 'coffee', 'tea', 'meal', 'dinner', 'lunch', 'breakfast', 'restaurant', 'dish', 'taste', 'delicious', 'recipe', 'noodle', 'rice'],
+  sport: ['sport', 'badminton', 'run', 'running', 'gym', 'exercise', 'football', 'basketball', 'swim', 'yoga', 'workout', 'training', 'match', 'team'],
+  travel: ['travel', 'trip', 'city', 'visit', 'country', 'abroad', 'tour', 'journey', 'ticket', 'hotel', 'airport', 'mountain', 'beach', 'kyoto', 'japan'],
+  work: ['work', 'job', 'career', 'office', 'company', 'boss', 'colleague', 'salary', 'interview', 'project', 'deadline', 'meeting', 'client'],
+  growth: ['learn', 'learning', 'grow', 'growth', 'change', 'challenge', 'improve', 'practice', 'practise', 'goal', 'habit', 'progress', 'confidence', 'mistake'],
+  people: ['friend', 'family', 'sister', 'brother', 'mother', 'father', 'parents', 'colleague', 'classmate', 'people', 'person', 'neighbour', 'neighbor'],
+  daily: ['morning', 'evening', 'weekend', 'routine', 'sleep', 'wake', 'home', 'house', 'walk', 'park', 'weather', 'relax', 'busy', 'tired', 'shower']
+};
+
+function inferThemes(text) {
+  const low = ' ' + String(text || '').toLowerCase().replace(/[^a-z\s']/g, ' ') + ' ';
+  const hits = [];
+  for (const key in THEME_KEYWORDS) {
+    let n = 0;
+    for (const w of THEME_KEYWORDS[key]) if (new RegExp('\\b' + w + '\\b').test(low)) n++;
+    if (n > 0) hits.push({ theme: key, n });
+  }
+  return hits.sort((a, b) => b.n - a.n).map(h => h.theme);
+}
+
 function extractClusters(text, sessionId) {
-  const scored = CLUSTER_LIB.map((c, idx) => ({ c, idx, ...scoreCluster(text, c) }));
-  const picked = scored
-    .filter(s => s.score >= 2)
-    .sort((a, b) => b.score - a.score || a.idx - b.idx)
-    .slice(0, 3);
-  return picked.map(({ c, score, usedItems, evidence }) => ({
+  const themes = inferThemes(text);
+  const scored = CLUSTER_LIB.map((c, idx) => {
+    const base = scoreCluster(text, c);
+    const themeMatch = themes.indexOf(c.theme);
+    const bonus = themeMatch === 0 ? 2 : (themeMatch > 0 ? 1 : 0);
+    return { c, idx, ...base, score: base.score + bonus, themeMatch };
+  });
+
+  const derived = scored.filter(s => s.score >= 2 && s.evidence).sort((a, b) => b.score - a.score || a.idx - b.idx);
+  const picked = derived.slice(0, 3);
+
+  // 不足 3 个：按"话题最贴近 + 关键词最接近"补齐，并标明不是直接来自原句
+  if (picked.length < 3) {
+    const rest = scored
+      .filter(s => !picked.includes(s))
+      .sort((a, b) => (b.themeMatch - a.themeMatch) || (b.score - a.score) || a.idx - b.idx);
+    while (picked.length < 3 && rest.length) {
+      const n = rest.shift();
+      n.related = true;
+      picked.push(n);
+    }
+  }
+
+  return picked.map(({ c, score, usedItems, evidence, related }) => ({
     id: uid('w'),
     type: 'cluster',
     key: c.key,
@@ -801,10 +842,12 @@ function extractClusters(text, sessionId) {
     zh: c.zh,
     items: c.items.map(i => ({ ...i })),
     example: c.example,
-    userExample: evidence,
-    usedItems,
-    matched: true,
+    userExample: evidence || '',
+    usedItems: usedItems || [],
+    matched: !related,
+    source: related ? 'related' : 'derived',
     relevance: score,
+    theme: c.theme,
     status: 'new',
     createdAt: new Date().toISOString(),
     sessionId,
@@ -851,6 +894,11 @@ const PATTERN_TRIGGERS = [
   { re: /\b(i )?(think|feel|believe|realize|learned)\b/i, key: 'one-thing', note: '你在表达看法，可以升级成 One thing I learned is that …', upgrade: true }
 ];
 
+const THEME_PATTERN = {
+  art: 'like-most', food: 'makes-me-feel', sport: 'the-more', travel: 'always-wanted',
+  work: 'reason', growth: 'one-thing', people: 'not-just', daily: 'makes-me-feel'
+};
+
 function extractPattern(text, sessionId) {
   const sents = splitSentences(text);
   for (const trig of PATTERN_TRIGGERS.filter(t => !t.upgrade)) {
@@ -861,7 +909,14 @@ function extractPattern(text, sessionId) {
     const sent = sents.find(s => trig.re.test(s));
     if (sent) return buildPattern(trig.key, sessionId, sent.length > 150 ? sent.slice(0, 147) + '…' : sent, 'upgrade', trig.note);
   }
-  return buildPattern('one-thing', sessionId, '', 'recommended', '今天没有找到可以承接的句式，先给一个通用收尾句式');
+  // 没有直接线索：按话题挑一个最贴近的常用句式
+  const themes = inferThemes(text);
+  const key = (themes.length && THEME_PATTERN[themes[0]]) || 'one-thing';
+  const p = PATTERN_LIB.find(x => x.key === key);
+  const sceneNote = themes.length
+    ? `你今天聊的是${({ art: '音乐/书/电影', food: '食物', sport: '运动', travel: '旅行', work: '工作', growth: '学习与成长', people: '人', daily: '日常生活' })[themes[0]] || '这个话题'}，这个句式最常用来展开它`
+    : '今天没有找到可以承接的句式，先给一个通用收尾句式';
+  return buildPattern(key, sessionId, '', 'related', sceneNote);
 }
 
 function extractQuote(text) {
@@ -1089,9 +1144,12 @@ function assessmentHTML(a, opts = {}) {
 
 function clusterCardHTML(w, opts = {}) {
   const items = w.items.map(it => `<div class="item-line">${playBtn(it.en)}<span class="txt"><b>${esc(it.en)}</b><span>${esc(it.zh)}</span></span></div>`).join('');
+  const srcTag = w.source === 'related'
+    ? `<span class="tag t-warn" title="不是直接来自你的原句，是按你今天的话题挑的最贴近的一组">贴近你话题</span>`
+    : `<span class="tag t-ok">来自你原话</span>`;
   return `
     <div class="cluster-card">
-      <div class="row"><span class="tag t-gray">Word Cluster</span>${opts.showStatus ? statusBadge(w.status) : ''}</div>
+      <div class="row"><span class="tag t-gray">Word Cluster</span>${srcTag}${opts.showStatus ? statusBadge(w.status) : ''}</div>
       <div class="ct">${esc(w.title)}</div>
       <div class="zh">${esc(w.zh)}</div>
       ${items}
@@ -1105,7 +1163,7 @@ function patternCardHTML(w, opts = {}) {
   const parts = (w.parts || []).map(p => `<span>${esc(p)}</span>`).join('');
   const srcTag = w.source === 'used' ? '<span class="tag t-ok">来自你原话</span>'
     : (w.source === 'upgrade' ? '<span class="tag t-warn">可升级的句式</span>'
-      : '<span class="tag t-gray">通用句式</span>');
+      : (w.source === 'related' ? '<span class="tag t-warn">贴近你话题</span>' : '<span class="tag t-gray">通用句式</span>'));
   return `
     <div class="pattern-card">
       <div class="row"><span class="tag t-blue">Sentence Pattern</span>${srcTag}${opts.showStatus ? statusBadge(w.status) : ''}</div>
@@ -1636,7 +1694,9 @@ function renderWords() {
   const t = today();
   const isToday = w => {
     const s = findSession(w.sessionId);
-    return (s && s.date === t) || String(w.createdAt || '').slice(0, 10) === t;
+    if (s && s.date === t) return true;
+    const local = w.createdAt ? dateStr(new Date(w.createdAt)) : '';
+    return local === t;
   };
   const groups = [
     { key: 'today', label: '今天新增', hint: '来自今天表达里沉淀出的内容', items: all.filter(w => isToday(w)) },
@@ -1644,6 +1704,13 @@ function renderWords() {
     { key: 'learning', label: '学习中', hint: '开口练过，但还需要巩固', items: all.filter(w => !isToday(w) && w.practices.length > 0 && w.status !== 'familiar') },
     { key: 'mastered', label: '已掌握', hint: '能脱离例句独立使用', items: all.filter(w => w.status === 'familiar') }
   ].filter(g => g.items.length);
+
+  // 今天有表达但没沉淀出内容时，给一个直达入口
+  const todaySessions = state.sessions.filter(s => s.date === t && s.round === 1);
+  const emptyToday = todaySessions.find(s => !(s.clusterIds || []).length && !s.patternId);
+  const tip = emptyToday
+    ? `<div class="banner banner-warn">今天有一条表达没有沉淀出${isCluster ? '词群' : '句式'}（多半是当时没有拿到文字）。<button class="link-btn" data-act="open-session" data-id="${emptyToday.id}">打开那次表达补上文字</button></div>`
+    : (!groups.some(g => g.key === 'today') ? `<div class="banner banner-info">今天还没有新的${isCluster ? '词群' : '句式'}。去 Speak 说一段，会自动沉淀到这里。</div>` : '');
 
   view.innerHTML = `
     <div class="page-head">
@@ -1654,6 +1721,7 @@ function renderWords() {
       <button class="tab ${isCluster ? 'active' : ''}" data-act="word-tab" data-tab="cluster">Word Clusters (${state.words.filter(w => w.type === 'cluster').length})</button>
       <button class="tab ${!isCluster ? 'active' : ''}" data-act="word-tab" data-tab="pattern">Sentence Patterns (${state.words.filter(w => w.type === 'pattern').length})</button>
     </div>
+    ${tip}
     ${groups.length ? groups.map(g => `
       <div class="lib-section">
         <div class="lib-section-head">
@@ -1662,20 +1730,24 @@ function renderWords() {
           <span class="lib-section-hint">${g.hint}</span>
         </div>
         <div class="lib-grid">
-          ${g.items.map(w => `
+          ${g.items.map(w => {
+            const srcTag = w.type === 'pattern'
+              ? (w.source === 'used' ? '<span class="tag t-ok">来自你原话</span>' : (w.source === 'upgrade' ? '<span class="tag t-warn">可升级</span>' : (w.source === 'related' ? '<span class="tag t-warn">贴近话题</span>' : '')))
+              : (w.source === 'related' ? '<span class="tag t-warn">贴近话题</span>' : '<span class="tag t-ok">来自原话</span>');
+            return `
             <div class="lib-card" data-act="open-word" data-id="${w.id}">
               <div class="lt"><b>${esc(isCluster ? w.title : w.structure)}</b>${statusBadge(w.status)}</div>
               <div class="lz">${esc(w.zh)}</div>
               <div class="le">${esc(w.example)}</div>
               <div class="lm">
-                <span>${w.practices.length ? `练习 ${w.practices.length} 次` : '未练习'}</span>
-                ${w.practices.length ? `<span>· 最近 ${esc(w.practices[w.practices.length - 1].date)}</span>` : ''}
-                <span style="margin-left:auto">${w.matched === false ? '推荐' : esc((findSession(w.sessionId) || {}).date || '—')}</span>
+                <span>${srcTag}</span>
+                <span>${w.practices.length ? `练过 ${w.practices.length} 次` : '未练习'}</span>
+                <span style="margin-left:auto">${esc((findSession(w.sessionId) || {}).date || '')}</span>
               </div>
-            </div>`).join('')}
+            </div>`; }).join('')}
         </div>
       </div>`).join('')
-      : `<div class="empty"><b>${isCluster ? '还没有词群' : '还没有句式'}</b>完成一次自由表达后会自动生成。</div>`}
+      : `<div class="empty"><b>${isCluster ? '还没有词群' : '还没有句式'}</b>完成一次自由表达后会自动生成；不足时也会按你今天的话题挑最贴近的一组。</div>`}
     <div class="footer-note">状态：New → Practicing（开口练过）→ Developing（独立用对）→ Familiar（跨 3 天以上正确使用）</div>
   `;
 }
@@ -1932,7 +2004,10 @@ function openSessionModal(id) {
       ${s.comparison ? comparisonHTML(s.comparison) : ''}
       ${parent ? `<div class="row" style="margin-top:10px"><button class="btn btn-sm" data-act="open-session" data-id="${parent.id}">查看第一次表达</button></div>` : ''}
       <div class="row" style="margin-top:18px;justify-content:space-between">
-        <button class="btn btn-sm btn-danger" data-act="delete-session" data-id="${s.id}">删除这条记录</button>
+        <div class="row">
+          <button class="btn btn-sm btn-danger" data-act="delete-session" data-id="${s.id}">删除这条记录</button>
+          ${s.round === 1 && (s.edited || s.raw || '').trim() ? `<button class="btn btn-sm" data-act="regen-learning" data-id="${s.id}">按原文重新提炼词群</button>` : ''}
+        </div>
         <button class="btn btn-sm" data-act="close-modal">关闭</button>
       </div>
     </div>
@@ -2196,8 +2271,14 @@ function regenLearning(id) {
   s.quote = null;
   createDailyLearning(s);
   saveState();
-  renderSpeak();
-  toast('已根据修正文本重新生成');
+  if (speak.phase === 'result' && speak.resultId === s.id) {
+    renderSpeak();
+  } else {
+    const inModal = !!$('#modalRoot').innerHTML;
+    if (inModal) { closeModal(); renderRoute(); }
+    else renderRoute();
+  }
+  toast('已按原文重新提炼词群与句式');
 }
 
 function startRound2(id) {
