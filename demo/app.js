@@ -40,7 +40,92 @@ function toast(msg) {
   setTimeout(() => el.remove(), 2350);
 }
 
-/* ---------- 本地存储 ---------- */
+/* ---------- 录音本地留存（IndexedDB，仅存本机，不上传） ---------- */
+const AudioDB = {
+  db: null,
+  async open() {
+    if (this.db) return this.db;
+    if (typeof indexedDB === 'undefined') return null;
+    return new Promise(resolve => {
+      try {
+        const req = indexedDB.open('say_something_audio', 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('audio')) db.createObjectStore('audio', { keyPath: 'id' });
+        };
+        req.onsuccess = () => { this.db = req.result; resolve(this.db); };
+        req.onerror = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+  },
+  async put(rec) {
+    const db = await this.open();
+    if (!db) return false;
+    return new Promise(resolve => {
+      try {
+        const tx = db.transaction('audio', 'readwrite');
+        tx.objectStore('audio').put(rec);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      } catch (e) { resolve(false); }
+    });
+  },
+  async get(id) {
+    const db = await this.open();
+    if (!db) return null;
+    return new Promise(resolve => {
+      try {
+        const r = db.transaction('audio').objectStore('audio').get(id);
+        r.onsuccess = () => resolve(r.result || null);
+        r.onerror = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+  },
+  async del(id) {
+    const db = await this.open();
+    if (!db) return;
+    try {
+      const tx = db.transaction('audio', 'readwrite');
+      tx.objectStore('audio').delete(id);
+    } catch (e) { /* ignore */ }
+  },
+  async clear() {
+    const db = await this.open();
+    if (!db) return;
+    try {
+      const tx = db.transaction('audio', 'readwrite');
+      tx.objectStore('audio').clear();
+    } catch (e) { /* ignore */ }
+  }
+};
+
+function audioExt(mime) {
+  if (!mime) return 'webm';
+  if (mime.includes('mp4') || mime.includes('aac')) return 'm4a';
+  if (mime.includes('ogg')) return 'ogg';
+  if (mime.includes('wav')) return 'wav';
+  return 'webm';
+}
+
+async function mountAudio(sessionId, slotId) {
+  const slot = document.getElementById(slotId);
+  if (!slot) return;
+  const rec = await AudioDB.get(sessionId);
+  if (!rec || !rec.blob) {
+    slot.innerHTML = '<div class="small muted">这次没有保留录音（可能浏览器不支持，或已被删除）。</div>';
+    return;
+  }
+  const url = URL.createObjectURL(rec.blob);
+  const ext = audioExt(rec.mime);
+  slot.innerHTML = `
+    <audio controls preload="metadata" src="${url}" style="width:100%;margin-top:2px"></audio>
+    <div class="row" style="margin-top:8px;gap:8px">
+      <a class="btn btn-sm" href="${url}" download="say-something-${sessionId}.${ext}">下载录音</a>
+      <button class="btn btn-sm btn-danger" data-act="del-audio" data-id="${sessionId}" data-slot="${slotId}">删除这段录音</button>
+      <span class="small muted">录音只存在这台设备的浏览器里，不会上传</span>
+    </div>`;
+}
+
 const STORE_KEY = 'say_something_demo_v2';
 const defaultState = () => ({
   version: 2,
@@ -1448,10 +1533,10 @@ async function endRecording() {
     toast('录音不足 3 秒，已保存文字但未生成评分');
   }
   speak.baseElapsed = 0;
-  finalizeSession(fullText, dur, assessment);
+  finalizeSession(fullText, dur, assessment, res && res.blob ? { blob: res.blob, mime: res.mime, dur } : null);
 }
 
-function finalizeSession(text, dur, assessment) {
+function finalizeSession(text, dur, assessment, audio) {
   const now = new Date();
   let session;
   if (speak.mode === 'round2' && speak.parentId) {
@@ -1477,6 +1562,9 @@ function finalizeSession(text, dur, assessment) {
     createDailyLearning(session);
   }
   saveState();
+  if (audio && audio.blob) {
+    AudioDB.put({ id: session.id, blob: audio.blob, mime: audio.mime || '', dur: Math.round(dur), date: session.date });
+  }
   speak.phase = 'result';
   speak.resultId = session.id;
   renderSpeak();
@@ -1622,6 +1710,7 @@ function renderSpeakResult(view) {
            <div class="row" style="margin-top:8px">
              ${playBtn(text, '播放你说的内容')}
              <button class="btn btn-sm" data-act="copy-text" data-id="${s.id}">复制原文</button>
+             <button class="btn btn-sm" data-act="copy-ai" data-id="${s.id}">复制给 AI 提炼</button>
              <span class="small muted">${wordsOf(text).length} 个词</span>
            </div>`
         : `<div class="banner banner-warn" style="margin-top:0">这次没有拿到文字（手机浏览器可能不支持语音识别）。把你刚才说的内容写在这里，我照样可以给你修改建议和词群。</div>
@@ -1640,6 +1729,12 @@ function renderSpeakResult(view) {
         </div>
         ${s.raw && s.raw !== s.edited ? `<details style="margin-top:8px"><summary class="small muted">查看原始转录</summary><div class="transcript-box" style="min-height:auto;max-height:120px;margin-top:6px">${esc(s.raw)}</div></details>` : ''}
       </details>` : ''}
+    </div>
+
+    <div class="card">
+      <div class="sec-title" style="margin-top:0"><span class="dot"></span>本次录音</div>
+      <div id="audioSlot" class="small muted">正在读取录音…</div>
+      <div class="small muted" style="margin-top:8px">录音保存在这台设备上，用来回放核对内容；如果浏览器没有转出文字，可以一边听一边在这里补写。</div>
     </div>
 
     <div class="card">
@@ -1677,8 +1772,9 @@ function renderSpeakResult(view) {
       <button class="btn btn-ghost" data-act="go-words">去 My Words 练习</button>
       <button class="btn btn-ghost" data-act="go-history">查看历史</button>
     </div>
-    <div class="footer-note">本次录音在分析完成后已丢弃，未保存任何音频文件。</div>
+    <div class="footer-note">录音只保存在这台设备上，不会上传，可随时在设置里清空。</div>
   `;
+  mountAudio(s.id, 'audioSlot');
 }
 
 /* =========================================================
@@ -1994,6 +2090,8 @@ function openSessionModal(id) {
       ${s.assessment ? `<div class="card" style="box-shadow:none;padding:14px">${assessmentHTML(s.assessment)}</div>` : ''}
       <div class="sec-title"><span class="dot"></span>原始转录</div>
       <div class="transcript-box" style="min-height:auto;max-height:140px">${esc(s.raw || '（无）')}</div>
+      <div class="sec-title"><span class="dot"></span>录音</div>
+      <div id="histAudioSlot" class="small muted">正在读取录音…</div>
       <div class="sec-title"><span class="dot"></span>修正版</div>
       <div class="transcript-box" style="min-height:auto;max-height:140px">${esc(s.edited || '（无）')}</div>
       ${s.quote ? `<div class="sec-title"><span class="dot"></span>Daily Quote</div>${quoteCardHTML(s.quote)}` : ''}
@@ -2012,6 +2110,7 @@ function openSessionModal(id) {
       </div>
     </div>
   `);
+  mountAudio(s.id, 'histAudioSlot');
 }
 
 async function deleteSession(id) {
@@ -2023,6 +2122,7 @@ async function deleteSession(id) {
   state.words = state.words.filter(w => w.sessionId !== id);
   state.timeLogs = state.timeLogs.filter(t => t.ref !== id);
   saveState();
+  AudioDB.del(id);
   closeModal();
   toast('已删除');
   renderRoute();
@@ -2120,8 +2220,12 @@ function openSettings() {
     <div class="modal-b">
       <div class="banner banner-info">这是<b>本地演示版</b>：所有数据保存在当前浏览器（localStorage），不会上传到服务器。换设备或清除浏览器数据会丢失，可用"导出数据"备份。</div>
       <div class="small" style="line-height:1.85;color:#4b4034">
-        <b>真实能力：</b>浏览器录音、暂停/恢复、计时、真实音频特征分析、浏览器语音识别（实时转写）、浏览器语音朗读（TTS）。<br>
+        <b>真实能力：</b>浏览器录音（含录音本地留存、回放、下载）、暂停/恢复、计时、真实音频特征分析、浏览器语音识别（实时转写）、浏览器语音朗读（TTS）。<br>
         <b>演示替代：</b>发音评分、词群/句式/金句、两次表达对比均由本地规则生成，不是专业发音评测或大模型输出。正式版将接入 Azure 发音评估、LLM 与服务端 TTS，并把 API Key 保存在服务端。
+      </div>
+      <div class="banner banner-info" style="margin-top:12px">录音文件保存在本机浏览器的 IndexedDB 里（不上传服务器），用于回放核对和补写文字。不想保留可以随时删除单条录音，或点下面「清空所有录音」。</div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn btn-sm" data-act="clear-audio">清空所有录音</button>
       </div>
       <div class="row" style="margin-top:16px">
         <button class="btn btn-sm" data-act="export">导出数据 (JSON)</button>
@@ -2130,12 +2234,22 @@ function openSettings() {
     </div>`);
 }
 
+async function clearAllAudio() {
+  const ok = await confirmDialog({ title: '清空所有录音？', body: '将删除本机保存的全部录音文件，文字记录和词群会保留。', okText: '清空录音', danger: true });
+  if (!ok) return;
+  await AudioDB.clear();
+  closeModal();
+  toast('录音已全部清空');
+  renderRoute();
+}
+
 async function doClearAll() {
   const ok = await confirmDialog({ title: '清空所有数据？', body: '将删除本浏览器中保存的全部表达记录、词库与时长统计，无法恢复。', okText: '全部清空', danger: true });
   if (!ok) { openSettings(); return; }
   state = defaultState();
   state.prefs.seeded = true;
   saveState();
+  AudioDB.clear();
   closeModal();
   resetSpeak('round1');
   renderRoute();
@@ -2245,6 +2359,34 @@ function copySessionText(id) {
     navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
   } else fallbackCopy(text, done);
 }
+function copyForAI(id) {
+  const s = findSession(id);
+  if (!s) return;
+  const text = (s.edited || s.raw || '').trim();
+  if (!text) { toast('先补上文字再复制'); return; }
+  const prompt = `我在练习英语口语。下面这段是我今天的口语原文，请只基于这段内容回答：
+
+1. 指出语法和用词上的问题，并给出保留我原意的修改版本；
+2. 提炼 3 个高价值词群（英文标题、常见搭配、中文含义、自然口语例句）；
+3. 提炼 1 个我能复用的句式（结构、拆解、中文解释、例句）；
+4. 不要添加我没说过的观点。
+
+原文：
+"""
+${text}
+"""`;
+  const done = () => toast('已复制，可直接粘贴到任意 AI 里');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(prompt).then(done).catch(() => fallbackCopy(prompt, done));
+  } else fallbackCopy(prompt, done);
+}
+
+async function deleteAudio(id, slotId) {
+  await AudioDB.del(id);
+  toast('录音已删除');
+  if (slotId) mountAudio(id, slotId);
+}
+
 function fallbackCopy(text, done) {
   const ta = document.createElement('textarea');
   ta.value = text;
@@ -2307,6 +2449,9 @@ function handleAction(act, el, e) {
     case 'regen-learning': regenLearning(el.dataset.id); break;
     case 'fill-transcript': fillTranscript(el.dataset.id); break;
     case 'copy-text': copySessionText(el.dataset.id); break;
+    case 'copy-ai': copyForAI(el.dataset.id); break;
+    case 'del-audio': deleteAudio(el.dataset.id, el.dataset.slot); break;
+    case 'clear-audio': clearAllAudio(); break;
     case 'start-round2': startRound2(el.dataset.id); break;
     case 'new-session': resetSpeak('round1'); renderSpeak(); window.scrollTo({ top: 0, behavior: 'smooth' }); break;
     case 'go-history': location.hash = '#/history'; break;
