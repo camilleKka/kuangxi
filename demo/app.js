@@ -41,13 +41,13 @@ function toast(msg) {
 }
 
 /* ---------- 本地存储 ---------- */
-const STORE_KEY = 'say_something_demo_v1';
+const STORE_KEY = 'say_something_demo_v2';
 const defaultState = () => ({
-  version: 1,
+  version: 2,
   sessions: [],   // 表达记录
   words: [],      // 词群与句式库
   timeLogs: [],   // 时长记录 { id, date, type: 'speaking'|'vocab', sec, label }
-  prefs: { guideCollapsed: false, seeded: false }
+  prefs: { seeded: false }
 });
 
 let state = loadState();
@@ -81,18 +81,12 @@ const GUIDE = [
   { name: 'Ending', q: 'How did it end? What do you think about it?' }
 ];
 
-/* ---------- 静态内容：备用话题库 ---------- */
+/* ---------- 静态内容：备用话题库（只保留 4 类，简洁提醒用） ---------- */
 const TOPICS = [
-  { group: 'Music', items: ['Classical Music', 'My Favorite Song', 'A Concert I Enjoyed'] },
-  { group: 'Books & Movies', items: ['A Book I Recently Read', 'A Movie Worth Watching'] },
-  { group: 'Sports', items: ['Badminton', 'My Favorite Sport'] },
-  { group: 'Daily Life', items: ['My Coffee Routine', 'A Perfect Weekend'] },
-  { group: 'People', items: ['Someone I Find Interesting'] },
-  { group: 'Travel', items: ['A City I Want to Visit'] },
-  { group: 'Food', items: ['My Favorite Food'] },
-  { group: 'Personal Reflections', items: ['My Year in Review'] },
-  { group: 'Curiosity', items: ["A Strange Fact", "Something I've Always Wondered About"] },
-  { group: 'Work & Career', items: ['My Dream Job', 'An Interesting Career'] }
+  { group: 'Art', items: ['Classical Music', 'My Favorite Song', 'A Book I Recently Read', 'A Movie Worth Watching'] },
+  { group: 'Life', items: ['My Coffee Routine', 'A Perfect Weekend', 'My Favorite Food', 'My Favorite Sport'] },
+  { group: 'Growth', items: ['Someone I Find Interesting', 'My Year in Review', 'A Strange Fact'] },
+  { group: 'Work', items: ['My Dream Job', 'An Interesting Career', 'A City I Want to Visit'] }
 ];
 
 /* ---------- 内置词群库（演示版规则匹配用） ---------- */
@@ -891,27 +885,12 @@ function assessmentHTML(a, opts = {}) {
     }
     return `<div class="dim-row"><span class="dl">${label}</span><span class="dim-track"><span class="dim-fill ${scoreClass(v)}" style="width:${v}%"></span></span><span class="dv">${v}</span></div>`;
   }).join('');
-  const words = (a.words || []).length
-    ? a.words.map(w => `<div class="issue-line"><span class="w">${esc(w.word)}</span><span class="tip">${esc(w.hint)}</span>${playBtn(w.word)}</div>`).join('')
-    : '<div class="small muted">没有筛出需要特别关注的单词。</div>';
-  const sents = (a.sentences || []).length
-    ? a.sentences.map(s => `<div class="issue-line"><span class="tip">${esc(s.text)}<br><span class="small muted">${esc(s.hint)}</span></span>${playBtn(s.text)}</div>`).join('')
-    : '<div class="small muted">没有筛出需要特别关注的长句。</div>';
-  const tips = (a.tips || []).map(t => `<li>${esc(t)}</li>`).join('');
   return `
     <div class="assess-top">
       <div class="ring" style="--p:${a.overall}"><div class="ring-in"><b>${a.overall}</b><span>Overall</span></div></div>
       <div class="dims">${dims}</div>
     </div>
-    <div class="banner banner-warn" style="margin-top:14px">
-      <b>演示版评分说明：</b>以上分数来自本次录音的真实音量、节奏与音高特征；单词/句子定位由规则筛选。它<b>不代表音素级发音准确度</b>，正式版需接入专业发音评测引擎（如 Azure Pronunciation Assessment）。
-    </div>
-    <div class="issue-grid">
-      <div class="issue-box"><h4>Words to Improve</h4>${words}</div>
-      <div class="issue-box"><h4>Sentences to Improve</h4>${sents}</div>
-    </div>
-    ${tips ? `<h4 style="font-family:inherit;font-size:13.5px;margin:14px 0 0">Practice Suggestions</h4><ul class="tips-list">${tips}</ul>` : ''}
-    <div class="small muted" style="margin-top:10px">时长 ${fmtDur(a.meta && a.meta.durationSec || 0)} · 语音占比 ${a.meta ? a.meta.speechRatio : '—'}% · 停顿 ${a.meta ? a.meta.pauseCount : '—'} 次${a.meta && a.meta.f0Median ? ' · 基频中位数 ' + a.meta.f0Median + ' Hz' : ''}</div>
+    <div class="small muted" style="margin-top:12px">时长 ${fmtDur(a.meta && a.meta.durationSec || 0)} · 语音占比 ${a.meta ? a.meta.speechRatio : '—'}% · 停顿 ${a.meta ? a.meta.pauseCount : '—'} 次 · 分数由本次录音的音量、节奏与音高特征计算，不代表音素级准确度</div>
   `;
 }
 
@@ -960,158 +939,6 @@ function comparisonHTML(cmp) {
     <div class="sec-title"><span class="dot"></span>第一次 vs 第二次表达</div>
     <div class="comparison-list">${rows}</div>
     <div class="small muted" style="margin-top:8px">以上对比由本地规则生成（演示版），正式版由语言模型基于两次原文进行判断。</div>`;
-}
-
-/* =========================================================
-   示例数据
-   ========================================================= */
-function seedDemo() {
-  const dayOffset = off => { const x = new Date(); x.setDate(x.getDate() + off); return dateStr(x); };
-  const iso = ds => ds + 'T10:00:00.000Z';
-  const mkAssess = (overall, d, words, sents, tips, dur) => ({
-    overall,
-    dims: { pronunciation: d[0], stress: d[1], intonation: d[2], fluency: d[3], clarity: d[4] },
-    words, sentences: sents, tips,
-    meta: { durationSec: dur, speechRatio: 72, pauseCount: 2, longestPause: 1.2, f0Median: 178, engine: 'demo-heuristic', createdAt: new Date().toISOString() }
-  });
-  const cluster = (lib, sessionId, userEx, matched = true) => ({
-    id: uid('w'), type: 'cluster', key: lib.key, title: lib.title, zh: lib.zh,
-    items: lib.items.map(i => ({ ...i })), example: lib.example, userExample: userEx, matched,
-    status: 'new', createdAt: new Date().toISOString(), sessionId, practices: []
-  });
-  const pattern = (lib, sessionId, userEx, matched = true) => ({
-    id: uid('w'), type: 'pattern', key: lib.key, title: lib.structure, structure: lib.structure,
-    parts: lib.parts.slice(), zh: lib.zh, scene: lib.scene, example: lib.example, userExample: userEx, matched,
-    status: 'new', createdAt: new Date().toISOString(), sessionId, practices: []
-  });
-  const lib = key => CLUSTER_LIB.find(c => c.key === key);
-  const plib = key => PATTERN_LIB.find(p => p.key === key);
-
-  const s = defaultState();
-  const sessions = [];
-  const words = [];
-  const logs = [];
-
-  // 1) 6 天前：羽毛球
-  const d1 = dayOffset(-6);
-  const g1 = uid('g');
-  const s1 = {
-    id: uid('s'), groupId: g1, round: 1, date: d1, createdAt: iso(d1),
-    raw: 'Last weekend I played badminton with my friends. I used to be really bad at it, but now I practice every week. Even though I lost the game, I still enjoyed it a lot. The more I play, the more confident I feel.',
-    edited: 'Last weekend I played badminton with my friends. I used to be really bad at it, but now I practice every week. Even though I lost the game, I still enjoyed it a lot. The more I play, the more confident I feel.',
-    durationSec: 132,
-    assessment: mkAssess(74, [73, 70, 66, 78, 80],
-      [{ word: 'badminton', hint: '长单词：先找到重读音节，再读完整' }, { word: 'confident', hint: '长单词：先找到重读音节，再读完整' }],
-      [{ text: 'Even though I lost the game, I still enjoyed it a lot.', hint: '句子较长：在逗号处稍作停顿，句尾降调收住' }],
-      ['重音：重读名词、动词、形容词，弱读冠词、介词和 be 动词。'], 132),
-    clusterIds: [], patternId: null, quote: { en: 'Progress is built in the reps nobody claps for.', zh: '进步，藏在那些无人喝彩的重复里。', basedOn: 'The more I play, the more confident I feel.', theme: 'sport' },
-    parentId: null, comparison: null
-  };
-  const w1 = cluster(lib('new-hobby'), s1.id, 'I used to be really bad at it, but now I practice every week.');
-  w1.status = 'developing';
-  w1.practices = [
-    { id: uid('p'), date: dayOffset(-5), transcript: 'I decided to take up badminton last year and I really got into it.', verdict: 'correct', feedback: [], sec: 38 },
-    { id: uid('p'), date: dayOffset(-4), transcript: 'I want to give it a try next week.', verdict: 'almost', feedback: [], sec: 22 }
-  ];
-  const w2 = cluster(lib('in-zone'), s1.id, 'Last weekend I played badminton with my friends.');
-  w2.matched = true;
-  const w3 = pattern(plib('used-to'), s1.id, 'I used to be really bad at it, but now I practice every week.');
-  w3.status = 'practicing';
-  w3.practices = [{ id: uid('p'), date: dayOffset(-4), transcript: 'I used to hate running, but now I love it.', verdict: 'almost', feedback: [], sec: 25 }];
-  s1.clusterIds = [w1.id, w2.id];
-  s1.patternId = w3.id;
-  sessions.push(s1); words.push(w1, w2, w3);
-
-  // 2) 3 天前：古典音乐
-  const d2 = dayOffset(-3);
-  const s2 = {
-    id: uid('s'), groupId: uid('g'), round: 1, date: d2, createdAt: iso(d2),
-    raw: 'I love classical music because it helps me relax after work. It makes me feel calm when I listen to a piano piece. The reason why I keep listening is that it reminds me of my childhood.',
-    edited: 'I love classical music because it helps me relax after work. It makes me feel calm when I listen to a piano piece. The reason why I keep listening is that it reminds me of my childhood.',
-    durationSec: 88,
-    assessment: mkAssess(71, [70, 68, 72, 69, 75],
-      [{ word: 'classical', hint: '长单词：先找到重读音节，再读完整' }, { word: 'childhood', hint: '词尾 l：舌尖抵住上齿龈，不要吞掉' }],
-      [{ text: 'The reason why I keep listening is that it reminds me of my childhood.', hint: '句子较长：按意群分成 2–3 段来说，更自然' }],
-      ['减少长停顿：卡住时用 well / I mean / let me think 把句子接起来。'], 88),
-    clusterIds: [], patternId: null, quote: { en: 'Music is how we say what words cannot carry.', zh: '音乐，是我们说出言语承载不了的东西的方式。', basedOn: 'I love classical music because it helps me relax after work.', theme: 'music' },
-    parentId: null, comparison: null
-  };
-  const w4 = cluster(lib('wind-down'), s2.id, 'It makes me feel calm when I listen to a piano piece.');
-  w4.status = 'familiar';
-  w4.practices = [
-    { id: uid('p'), date: dayOffset(-10), transcript: 'After a long day, I like to wind down with a cup of tea.', verdict: 'correct', feedback: [], sec: 30 },
-    { id: uid('p'), date: dayOffset(-7), transcript: 'On weekends I just want to take it easy and unwind at home.', verdict: 'correct', feedback: [], sec: 26 },
-    { id: uid('p'), date: dayOffset(-2), transcript: 'A hot shower helps me wind down before sleep.', verdict: 'correct', feedback: [], sec: 21 }
-  ];
-  const w5 = cluster(lib('cup-of-tea'), s2.id, 'I love classical music because it helps me relax after work.');
-  const w6 = pattern(plib('reason'), s2.id, 'The reason why I keep listening is that it reminds me of my childhood.');
-  w6.status = 'developing';
-  w6.practices = [{ id: uid('p'), date: dayOffset(-1), transcript: 'The reason why I like this city is that the people are friendly.', verdict: 'correct', feedback: [], sec: 33 }];
-  s2.clusterIds = [w4.id, w5.id];
-  s2.patternId = w6.id;
-  sessions.push(s2); words.push(w4, w5, w6);
-
-  // 3) 昨天：第一次表达（旅行）
-  const d3 = dayOffset(-1);
-  const g3 = uid('g');
-  const s3 = {
-    id: uid('s'), groupId: g3, round: 1, date: d3, createdAt: iso(d3),
-    raw: "I want to talk about a city I want to visit. I've always wanted to visit Kyoto, so I started saving money last year. What I like most about Kyoto is the quiet temples and the slow pace of life.",
-    edited: "I want to talk about a city I want to visit. I've always wanted to visit Kyoto, so I started saving money last year. What I like most about Kyoto is the quiet temples and the slow pace of life.",
-    durationSec: 102,
-    assessment: mkAssess(73, [72, 69, 65, 74, 79],
-      [{ word: 'temples', hint: '词尾 l：舌尖抵住上齿龈，不要吞掉' }],
-      [{ text: "I've always wanted to visit Kyoto, so I started saving money last year.", hint: '句子较长：在逗号处稍作停顿，句尾降调收住' }],
-      ['语调偏平：在关键词上加重音，陈述句句尾略降、疑问句句尾上扬。'], 102),
-    clusterIds: [], patternId: null, quote: { en: 'The road teaches what the map never could.', zh: '道路教给我们的，地图从来教不会。', basedOn: "I've always wanted to visit Kyoto, so I started saving money last year.", theme: 'travel' },
-    parentId: null, comparison: null
-  };
-  const w7 = cluster(lib('hit-road'), s3.id, 'I want to talk about a city I want to visit.');
-  const w8 = cluster(lib('fresh-air'), s3.id, '');
-  w8.matched = false;
-  const w9 = pattern(plib('always-wanted'), s3.id, "I've always wanted to visit Kyoto, so I started saving money last year.");
-  w9.status = 'practicing';
-  w9.practices = [{ id: uid('p'), date: d3, transcript: "I've always wanted to learn to play the guitar, so I bought a cheap one.", verdict: 'almost', feedback: [], sec: 28 }];
-  s3.clusterIds = [w7.id, w8.id];
-  s3.patternId = w9.id;
-  sessions.push(s3); words.push(w7, w8, w9);
-
-  // 4) 今天：第二次表达（同一主题）
-  const d4 = dayOffset(0);
-  const s4 = {
-    id: uid('s'), groupId: g3, round: 2, date: d4, createdAt: iso(d4),
-    raw: "I want to talk about Kyoto again. I've always wanted to visit Kyoto, so I started saving money last year. I plan to hit the road in spring and visit some quiet temples. What I like most about Kyoto is that it feels calm, and I think the slow pace of life is what I really need right now.",
-    edited: "I want to talk about Kyoto again. I've always wanted to visit Kyoto, so I started saving money last year. I plan to hit the road in spring and visit some quiet temples. What I like most about Kyoto is that it feels calm, and I think the slow pace of life is what I really need right now.",
-    durationSec: 110,
-    assessment: mkAssess(80, [79, 76, 72, 82, 84],
-      [{ word: 'temples', hint: '词尾 l：舌尖抵住上齿龈，不要吞掉' }],
-      [],
-      ['整体节奏不错：试着把长句拆成意群，保持自然的停顿。'], 110),
-    clusterIds: [], patternId: null, quote: null,
-    parentId: s3.id, comparison: null
-  };
-  sessions.push(s4);
-
-  // 时长记录
-  const addLog = (date, type, sec, label, ref) => logs.push({ id: uid('t'), date, type, sec, label, ref: ref || null });
-  addLog(d1, 'speaking', 132, '自由表达', s1.id);
-  addLog(dayOffset(-5), 'vocab', 240, '词群练习');
-  addLog(dayOffset(-4), 'vocab', 180, '句式练习');
-  addLog(d2, 'speaking', 88, '自由表达', s2.id);
-  addLog(dayOffset(-2), 'vocab', 300, '词群练习');
-  addLog(d3, 'speaking', 102, '自由表达', s3.id);
-  addLog(d4, 'speaking', 110, '第二次表达', s4.id);
-  addLog(d4, 'vocab', 150, '句式练习');
-  // 上个月的记录，方便体验月份切换
-  const lastMonth = new Date(); lastMonth.setDate(1); lastMonth.setMonth(lastMonth.getMonth() - 1);
-  const lm = `${lastMonth.getFullYear()}-${pad2(lastMonth.getMonth() + 1)}`;
-  addLog(`${lm}-12`, 'speaking', 420, '自由表达');
-  addLog(`${lm}-18`, 'vocab', 300, '词群练习');
-
-  state = Object.assign(defaultState(), { sessions, words, timeLogs: logs, prefs: { guideCollapsed: false, seeded: true } });
-  // 词群/句式写入 state 之后再计算对比，保证能按 id 找到词条
-  s4.comparison = compareRounds(s3, s4);
-  saveState();
 }
 
 /* =========================================================
@@ -1365,7 +1192,7 @@ function renderSpeak() {
   }
 
   const draft = !speak.restored ? readDraft() : null;
-  const guideCollapsed = state.prefs.guideCollapsed;
+  const panel = ui.speak.panel;
   const topicsHTML = TOPICS.map(g => `
     <div class="topic-group">
       <div class="gname">${esc(g.group)}</div>
@@ -1383,43 +1210,45 @@ function renderSpeak() {
       <button class="link-btn" data-act="restore-draft" style="margin-left:6px">恢复</button>
       <button class="link-btn" data-act="discard-draft" style="margin-left:8px">丢弃</button>
     </div>` : ''}
-    <div class="speak-grid">
-      <div class="card rec-card">
-        <div class="rec-stage">
-          <button class="mic-btn" id="micBtn" data-act="mic" aria-label="Start Speaking" title="Start Speaking">
-            <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    <div class="card rec-card">
+      <div class="rec-stage">
+        <button class="mic-btn" id="micBtn" data-act="mic" aria-label="Start Speaking" title="Start Speaking">
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        </button>
+        <div class="peek-row">
+          <button class="peek-btn ${panel === 'guide' ? 'on' : ''}" data-act="peek" data-panel="guide">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M4 12h11M4 18h7"/></svg>
+            Guide
           </button>
-          <div class="timer" id="timer">${fmtClock(speak.baseElapsed)}</div>
-          <div class="rec-status" id="recStatus">点击麦克风开始自由表达</div>
-          <div class="wave" id="wave">${'<i></i>'.repeat(28)}</div>
-          <div class="rec-actions" id="recActions"></div>
+          <button class="peek-btn ${panel === 'topics' ? 'on' : ''}" data-act="peek" data-panel="topics">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.5.4.8 1 .8 1.6h5.4c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3z"/></svg>
+            Topics
+          </button>
         </div>
-        <div class="transcript-box" id="transcriptBox" data-placeholder="Your words will appear here…"></div>
-        <div id="srHint"></div>
-        ${speak.topic ? `<div class="small muted" style="margin-top:8px">当前话题提示：<b>${esc(speak.topic)}</b>（不强制，可忽略）</div>` : ''}
+        <div class="timer" id="timer">${fmtClock(speak.baseElapsed)}</div>
+        <div class="rec-status" id="recStatus">点击麦克风开始自由表达</div>
+        <div class="wave" id="wave">${'<i></i>'.repeat(28)}</div>
+        <div class="rec-actions" id="recActions"></div>
       </div>
-      <div class="card guide-card">
-        <div class="guide-head" data-act="toggle-guide">
-          <h3>Storytelling Guide</h3>
-          <span class="small muted">${guideCollapsed ? '展开 ▾' : '收起 ▴'}</span>
+
+      <div class="peek-panel ${panel ? '' : 'hidden'}" id="peekPanel">
+        <div class="peek-head">
+          <b>${panel === 'topics' ? 'Not sure what to talk about?' : 'Storytelling Guide'}</b>
+          <button class="peek-close" data-act="peek" data-panel="none" aria-label="收起">×</button>
         </div>
-        <div class="guide-body ${guideCollapsed ? 'collapsed' : ''}">
-          <ul class="guide-list">
-            ${GUIDE.map(g => `<li class="guide-item"><b>${esc(g.name)}</b><span>${esc(g.q)}</span></li>`).join('')}
-          </ul>
-          <div class="topic-wrap">
-            <h4>Not sure what to talk about?</h4>
-            <div class="hint">选一个话题作为起点，或者什么都不选，直接开始。</div>
-            ${topicsHTML}
-          </div>
-        </div>
+        ${panel === 'topics'
+          ? `<div class="hint small muted" style="margin-bottom:8px">选一个当起点，也可以什么都不选直接说。</div>${topicsHTML}`
+          : `<div class="guide-compact">${GUIDE.map(g => `<div class="gc-item"><b>${esc(g.name)}</b><span>${esc(g.q)}</span></div>`).join('')}</div>`}
       </div>
+
+      <div class="transcript-box" id="transcriptBox" data-placeholder="Your words will appear here…"></div>
+      <div id="srHint"></div>
+      ${speak.topic ? `<div class="small muted" style="margin-top:8px" id="topicHint">当前话题：<b>${esc(speak.topic)}</b>（不强制，可忽略）</div>` : `<div class="small muted" style="margin-top:8px;display:none" id="topicHint"></div>`}
     </div>
     <div class="footer-note">原始音频只用于本次转写与评估，处理完成后立即丢弃，不会保存。</div>
   `;
   updateRecorderUI();
-  const restoredText = speak.text;
-  transcriptDisplay(restoredText, '');
+  transcriptDisplay(speak.text, '');
 }
 
 function renderSpeakResult(view) {
@@ -1488,32 +1317,54 @@ function renderSpeakResult(view) {
 function renderWords() {
   const view = $('#view');
   const tab = ui.words.tab;
-  const list = state.words
+  const isCluster = tab === 'cluster';
+  const all = state.words
     .filter(w => w.type === tab)
     .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  const t = today();
+  const isToday = w => {
+    const s = findSession(w.sessionId);
+    return (s && s.date === t) || String(w.createdAt || '').slice(0, 10) === t;
+  };
+  const groups = [
+    { key: 'today', label: '今天新增', hint: '来自今天表达里沉淀出的内容', items: all.filter(w => isToday(w)) },
+    { key: 'review', label: '待复习 · 未学过', hint: '收录后还没开口练过', items: all.filter(w => !isToday(w) && w.practices.length === 0 && w.status !== 'familiar') },
+    { key: 'learning', label: '学习中', hint: '开口练过，但还需要巩固', items: all.filter(w => !isToday(w) && w.practices.length > 0 && w.status !== 'familiar') },
+    { key: 'mastered', label: '已掌握', hint: '能脱离例句独立使用', items: all.filter(w => w.status === 'familiar') }
+  ].filter(g => g.items.length);
+
   view.innerHTML = `
     <div class="page-head">
       <h1>My Words</h1>
-      <p>独立词群与句式库 · 点击查看释义、例句与主动练习</p>
+      <p>${isCluster ? '词群' : '句式'}库 · 按学习进度分组 · 点击进入练习</p>
     </div>
     <div class="tabs">
-      <button class="tab ${tab === 'cluster' ? 'active' : ''}" data-act="word-tab" data-tab="cluster">Word Clusters (${state.words.filter(w => w.type === 'cluster').length})</button>
-      <button class="tab ${tab === 'pattern' ? 'active' : ''}" data-act="word-tab" data-tab="pattern">Sentence Patterns (${state.words.filter(w => w.type === 'pattern').length})</button>
+      <button class="tab ${isCluster ? 'active' : ''}" data-act="word-tab" data-tab="cluster">Word Clusters (${state.words.filter(w => w.type === 'cluster').length})</button>
+      <button class="tab ${!isCluster ? 'active' : ''}" data-act="word-tab" data-tab="pattern">Sentence Patterns (${state.words.filter(w => w.type === 'pattern').length})</button>
     </div>
-    ${list.length ? `<div class="lib-grid">
-      ${list.map(w => `
-        <div class="lib-card" data-act="open-word" data-id="${w.id}">
-          <div class="lt"><b>${esc(tab === 'cluster' ? w.title : w.structure)}</b>${statusBadge(w.status)}</div>
-          <div class="lz">${esc(w.zh)}</div>
-          <div class="le">${esc(w.example)}</div>
-          <div class="lm">
-            <span>练习 ${w.practices.length} 次</span>
-            ${w.practices.length ? `<span>· 最近 ${esc(w.practices[w.practices.length - 1].date)}</span>` : ''}
-            <span style="margin-left:auto">${w.matched === false ? '推荐词群' : '来自 ' + esc((findSession(w.sessionId) || {}).date || '—')}</span>
-          </div>
-        </div>`).join('')}
-    </div>` : `<div class="empty"><b>${tab === 'cluster' ? '还没有词群' : '还没有句式'}</b>完成一次自由表达后会自动生成；也可以先载入示例数据体验。</div>`}
-    <div class="footer-note">学习状态：New → Practicing（开口练过）→ Developing（独立用对）→ Familiar（跨 3 天以上正确使用）</div>
+    ${groups.length ? groups.map(g => `
+      <div class="lib-section">
+        <div class="lib-section-head">
+          <b>${g.label}</b>
+          <span class="cnt">${g.items.length}</span>
+          <span class="lib-section-hint">${g.hint}</span>
+        </div>
+        <div class="lib-grid">
+          ${g.items.map(w => `
+            <div class="lib-card" data-act="open-word" data-id="${w.id}">
+              <div class="lt"><b>${esc(isCluster ? w.title : w.structure)}</b>${statusBadge(w.status)}</div>
+              <div class="lz">${esc(w.zh)}</div>
+              <div class="le">${esc(w.example)}</div>
+              <div class="lm">
+                <span>${w.practices.length ? `练习 ${w.practices.length} 次` : '未练习'}</span>
+                ${w.practices.length ? `<span>· 最近 ${esc(w.practices[w.practices.length - 1].date)}</span>` : ''}
+                <span style="margin-left:auto">${w.matched === false ? '推荐' : esc((findSession(w.sessionId) || {}).date || '—')}</span>
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>`).join('')
+      : `<div class="empty"><b>${isCluster ? '还没有词群' : '还没有句式'}</b>完成一次自由表达后会自动生成。</div>`}
+    <div class="footer-note">状态：New → Practicing（开口练过）→ Developing（独立用对）→ Familiar（跨 3 天以上正确使用）</div>
   `;
 }
 
@@ -1886,25 +1737,10 @@ function openSettings() {
         <b>演示替代：</b>发音评分、词群/句式/金句、两次表达对比均由本地规则生成，不是专业发音评测或大模型输出。正式版将接入 Azure 发音评估、LLM 与服务端 TTS，并把 API Key 保存在服务端。
       </div>
       <div class="row" style="margin-top:16px">
-        <button class="btn btn-sm btn-primary" data-act="seed">载入示例数据</button>
         <button class="btn btn-sm" data-act="export">导出数据 (JSON)</button>
         <button class="btn btn-sm btn-danger" data-act="clear-all">清空所有数据</button>
       </div>
     </div>`);
-}
-
-async function doSeed() {
-  if (state.sessions.length) {
-    const ok = await confirmDialog({ title: '载入示例数据？', body: '当前的本地数据会被示例数据覆盖，此操作无法撤销。', okText: '覆盖并载入', danger: true });
-    if (!ok) { openSettings(); return; }
-  }
-  seedDemo();
-  closeModal();
-  resetSpeak('round1');
-  ui.progress.ym = today().slice(0, 7);
-  ui.progress.selectedDay = null;
-  renderRoute();
-  toast('已载入示例数据');
 }
 
 async function doClearAll() {
@@ -1935,30 +1771,32 @@ function doExport() {
 /* =========================================================
    交互事件
    ========================================================= */
-function toggleGuide() {
-  state.prefs.guideCollapsed = !state.prefs.guideCollapsed;
-  saveState();
-  const body = $('.guide-body');
-  if (body) body.classList.toggle('collapsed', state.prefs.guideCollapsed);
-  const head = $('.guide-head .small');
-  if (head) head.textContent = state.prefs.guideCollapsed ? '展开 ▾' : '收起 ▴';
+function setPeekPanel(name) {
+  ui.speak.panel = (name === 'none' || ui.speak.panel === name) ? null : name;
+  const panel = $('#peekPanel');
+  if (!panel) { renderSpeak(); return; }
+  const cur = ui.speak.panel;
+  panel.classList.toggle('hidden', !cur);
+  if (cur === 'topics') {
+    panel.innerHTML = `
+      <div class="peek-head"><b>Not sure what to talk about?</b><button class="peek-close" data-act="peek" data-panel="none" aria-label="收起">×</button></div>
+      <div class="hint small muted" style="margin-bottom:8px">选一个当起点，也可以什么都不选直接说。</div>
+      ${TOPICS.map(g => `<div class="topic-group"><div class="gname">${esc(g.group)}</div><div class="topic-chips">${g.items.map(t => `<button class="topic-chip ${speak.topic === t ? 'on' : ''}" data-act="topic" data-topic="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`).join('')}`;
+  } else if (cur === 'guide') {
+    panel.innerHTML = `
+      <div class="peek-head"><b>Storytelling Guide</b><button class="peek-close" data-act="peek" data-panel="none" aria-label="收起">×</button></div>
+      <div class="guide-compact">${GUIDE.map(g => `<div class="gc-item"><b>${esc(g.name)}</b><span>${esc(g.q)}</span></div>`).join('')}</div>`;
+  }
+  $$('.peek-btn').forEach(b => b.classList.toggle('on', b.dataset.panel === cur));
 }
 
 function selectTopic(topic) {
   speak.topic = speak.topic === topic ? '' : topic;
   $$('.topic-chip').forEach(c => c.classList.toggle('on', c.dataset.topic === speak.topic));
-  const box = $('.rec-card');
-  if (box) {
-    let hint = $('.topic-current', box);
-    if (speak.topic) {
-      if (!hint) {
-        hint = document.createElement('div');
-        hint.className = 'small muted topic-current';
-        hint.style.marginTop = '8px';
-        box.appendChild(hint);
-      }
-      hint.innerHTML = `当前话题提示：<b>${esc(speak.topic)}</b>（不强制，可忽略）`;
-    } else if (hint) hint.remove();
+  const hint = $('#topicHint');
+  if (hint) {
+    hint.style.display = speak.topic ? '' : 'none';
+    hint.innerHTML = speak.topic ? `当前话题：<b>${esc(speak.topic)}</b>（不强制，可忽略）` : '';
   }
 }
 
@@ -2005,7 +1843,7 @@ function handleAction(act, el, e) {
     case 'resume': resumeRecording(); break;
     case 'restart': restartRecording(); break;
     case 'end': endRecording(); break;
-    case 'toggle-guide': toggleGuide(); break;
+    case 'peek': setPeekPanel(el.dataset.panel); break;
     case 'topic': selectTopic(el.dataset.topic); break;
     case 'restore-draft': restoreDraft(); break;
     case 'discard-draft': clearDraft(); speak.restored = true; renderSpeak(); toast('已丢弃草稿'); break;
@@ -2024,7 +1862,6 @@ function handleAction(act, el, e) {
     case 'metric': ui.progress.metric = el.dataset.metric; renderProgress(); break;
     case 'day': ui.progress.selectedDay = Number(el.dataset.day); renderProgress(); break;
     case 'settings': openSettings(); break;
-    case 'seed': doSeed(); break;
     case 'clear-all': doClearAll(); break;
     case 'export': doExport(); break;
     case 'delete-session': deleteSession(el.dataset.id); break;
@@ -2067,6 +1904,7 @@ function onInput(e) {
    ========================================================= */
 const ui = {
   route: 'speak',
+  speak: { panel: null },
   words: { tab: 'cluster' },
   history: { q: '' },
   progress: { ym: today().slice(0, 7), metric: 'total', selectedDay: null }
@@ -2090,9 +1928,6 @@ function renderRoute() {
 }
 
 function init() {
-  if (!state.sessions.length && !state.words.length && !state.prefs.seeded) {
-    seedDemo();
-  }
   window.addEventListener('hashchange', renderRoute);
   document.addEventListener('click', onClick);
   document.addEventListener('input', onInput);
