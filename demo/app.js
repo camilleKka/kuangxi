@@ -967,6 +967,31 @@ function confirmDialog({ title, body, okText = '确定', danger = false }) {
     const root = $('#modalRoot');
     root.querySelector('[data-act="confirm-ok"]').addEventListener('click', () => done(true));
     root.querySelectorAll('[data-act="confirm-cancel"]').forEach(el => el.addEventListener('click', () => done(false)));
+    // 点击遮罩或按 Esc 视为取消，避免 Promise 悬空
+    root.querySelector('.modal-mask').addEventListener('click', e => { if (e.target === e.currentTarget) done(false); });
+    const onKey = e => { if (e.key === 'Escape') { document.removeEventListener('keydown', onKey); done(false); } };
+    document.addEventListener('keydown', onKey);
+  });
+}
+
+/* 没有转写出文字时，允许用户手动补一句再结束 */
+function promptTranscriptDialog() {
+  return new Promise(resolve => {
+    openModal(`
+      <div class="modal-h"><h3>没有识别到文字</h3><button class="modal-close" data-act="prompt-cancel" aria-label="关闭">×</button></div>
+      <div class="modal-b">
+        <p class="small" style="color:#4b4034">当前浏览器没有把语音转成文字（Safari 或网络问题都可能导致）。你可以把刚才说的内容简单写下来，用于生成词群与句式；也可以直接结束，只保留录音评估。</p>
+        <textarea class="edit-area" id="promptTranscript" style="min-height:96px" placeholder="Type what you said (optional)…"></textarea>
+        <div class="row" style="margin-top:14px;justify-content:flex-end">
+          <button class="btn btn-sm" data-act="prompt-cancel">返回继续录音</button>
+          <button class="btn btn-sm btn-primary" data-act="prompt-ok">结束并保存</button>
+        </div>
+      </div>`);
+    const root = $('#modalRoot');
+    const finish = v => { closeModal(); resolve(v); };
+    root.querySelector('[data-act="prompt-ok"]').addEventListener('click', () => finish($('#promptTranscript').value.trim()));
+    root.querySelectorAll('[data-act="prompt-cancel"]').forEach(el => el.addEventListener('click', () => finish(null)));
+    root.querySelector('.modal-mask').addEventListener('click', e => { if (e.target === e.currentTarget) finish(null); });
   });
 }
 
@@ -1010,12 +1035,13 @@ const speak = {
   text: '',
   baseElapsed: 0,
   resultId: null,
-  restored: false
+  restored: false,
+  starting: false
 };
 
 function resetSpeak(mode = 'round1', parentId = null) {
   speak.phase = 'idle'; speak.mode = mode; speak.parentId = parentId;
-  speak.topic = ''; speak.text = ''; speak.baseElapsed = 0; speak.resultId = null; speak.restored = false;
+  speak.topic = ''; speak.text = ''; speak.baseElapsed = 0; speak.resultId = null; speak.restored = false; speak.starting = false;
   Recorder.onTick = null;
   clearDraft();
 }
@@ -1061,18 +1087,21 @@ function updateRecorderUI() {
 }
 
 async function startRecording() {
-  if (speak.phase !== 'idle') return;
+  if (speak.phase !== 'idle' || speak.starting) return;
   if (!Recorder.isSupported()) { toast('当前浏览器不支持录音，请使用新版 Chrome / Safari / Edge'); return; }
+  speak.starting = true;
   try {
     SpeechIn.reset();
     Recorder.onTick = () => { updateRecorderUI(); maybeSaveDraft(); };
     await Recorder.start($('#wave'));
   } catch (e) {
+    speak.starting = false;
     if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) toast('麦克风权限被拒绝，请在浏览器设置中允许后重试');
     else if (e && e.name === 'NotFoundError') toast('没有检测到麦克风设备');
     else toast('无法开始录音：' + (e && e.message ? e.message : e));
     return;
   }
+  speak.starting = false;
   speak.phase = 'recording';
   SpeechIn.onUpdate = (final, interim) => {
     transcriptDisplay([speak.text, final].filter(Boolean).join(' '), interim);
@@ -1091,8 +1120,14 @@ function pauseRecording() {
   Recorder.pause();
   SpeechIn.pause();
   SpeechIn.interim = '';
+  // 把已确认的转写并入 speak.text，避免切页面/暂停后丢失
+  const srFinal = SpeechIn.finalText.trim();
+  if (srFinal) {
+    speak.text = [speak.text, srFinal].filter(Boolean).join(' ').trim();
+    SpeechIn.finalText = '';
+  }
   speak.phase = 'paused';
-  transcriptDisplay([speak.text, SpeechIn.finalText].filter(Boolean).join(' '), '');
+  transcriptDisplay(speak.text, '');
   updateRecorderUI();
   maybeSaveDraft(true);
 }
@@ -1119,14 +1154,28 @@ async function restartRecording() {
 
 async function endRecording() {
   if (speak.phase !== 'recording' && speak.phase !== 'paused') return;
-  const ok = await confirmDialog({ title: '结束本次表达？', body: '结束后将基于这段真实录音生成评估，并整理今日学习内容。', okText: '结束并评估' });
-  if (!ok) return;
+  const srNow = [SpeechIn.finalText, SpeechIn.interim].filter(Boolean).join(' ').trim();
+  const hasText = !!(speak.text || srNow);
+  let extraText = '';
+  if (!hasText) {
+    // 浏览器没有转写出文字（常见于 Safari / 识别失败）：允许手动补上再结束
+    const typed = await promptTranscriptDialog();
+    if (typed === null) return;
+    extraText = typed;
+  } else {
+    const ok = await confirmDialog({
+      title: '结束本次表达？',
+      body: `已录制 ${fmtClock(speak.baseElapsed + Recorder.elapsed())}，结束后将基于这段真实录音生成评估，并整理今日学习内容。`,
+      okText: '结束并评估'
+    });
+    if (!ok) return;
+  }
   speak.phase = 'processing';
-  const srFinal = SpeechIn.finalText.trim();
+  const srFinal = [SpeechIn.finalText, SpeechIn.interim].filter(Boolean).join(' ').trim();
   SpeechIn.stop(); SpeechIn.reset();
   Recorder.onTick = null;
   const res = await Recorder.stop();
-  const fullText = [speak.text, srFinal].filter(Boolean).join(' ').trim();
+  const fullText = [speak.text, srFinal, extraText].filter(Boolean).join(' ').trim();
   speak.text = fullText;
   clearDraft();
   renderSpeak();
@@ -1278,8 +1327,10 @@ function renderSpeakResult(view) {
       <textarea class="edit-area" id="editTranscript" data-input="edit-transcript" placeholder="在这里修正识别错误的单词或句子…">${esc(s.edited || '')}</textarea>
       <div class="row" style="margin-top:8px">
         <button class="btn btn-sm btn-primary" data-act="save-edit" data-id="${s.id}">保存修正</button>
+        ${!isRound2 ? `<button class="btn btn-sm" data-act="regen-learning" data-id="${s.id}">根据修正文本重新生成学习内容</button>` : ''}
         <span class="small muted" id="editHint"></span>
       </div>
+      ${!isRound2 ? `<div class="small muted" style="margin-top:4px">修改文字并保存后，可点击"重新生成"更新词群、句式与金句（若已开始练习，则保留现有内容）。</div>` : ''}
     </div>
 
     ${isRound2 ? `
@@ -1825,6 +1876,25 @@ function saveEdit(id) {
   toast('修正已保存');
 }
 
+/* 根据用户修正后的文本重新生成当天的词群、句式与金句 */
+function regenLearning(id) {
+  const s = findSession(id);
+  if (!s || s.round !== 1) return;
+  const oldWords = [...(s.clusterIds || []), s.patternId].filter(Boolean).map(findWord).filter(Boolean);
+  if (oldWords.some(w => w.practices && w.practices.length)) {
+    toast('当天的词群已有练习记录，保留现有内容');
+    return;
+  }
+  state.words = state.words.filter(w => w.sessionId !== s.id);
+  s.clusterIds = [];
+  s.patternId = null;
+  s.quote = null;
+  createDailyLearning(s);
+  saveState();
+  renderSpeak();
+  toast('已根据修正文本重新生成');
+}
+
 function startRound2(id) {
   resetSpeak('round2', id);
   renderSpeak();
@@ -1848,6 +1918,7 @@ function handleAction(act, el, e) {
     case 'restore-draft': restoreDraft(); break;
     case 'discard-draft': clearDraft(); speak.restored = true; renderSpeak(); toast('已丢弃草稿'); break;
     case 'save-edit': saveEdit(el.dataset.id); break;
+    case 'regen-learning': regenLearning(el.dataset.id); break;
     case 'start-round2': startRound2(el.dataset.id); break;
     case 'new-session': resetSpeak('round1'); renderSpeak(); window.scrollTo({ top: 0, behavior: 'smooth' }); break;
     case 'go-history': location.hash = '#/history'; break;
